@@ -1,10 +1,10 @@
 {
   "name": "chan-quang-cao",
-  "version": "8.0.0",
+  "version": "8.1.0",
   "description": "Ultimate Mobile AdBlocker & Pro Experience (OMEGA) - Modular Userscript & AdGuard/uBlock Filters",
   "scripts": {
     "build": "node build.js",
-    "check": "node --check pornhub_mobile_ultimate_adblock.user.js"
+    "check": "node build.js --check"
   },
   "devDependencies": {
     "js-beautify": "^2.0.3"

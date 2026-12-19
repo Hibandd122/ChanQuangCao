@@ -1,3 +1,176 @@
+(function (root) {
+  'use strict';
+
+  const NS_KEY = '__AG_OMEGA__';
+  const BOOT_SYM = Symbol.for('antigravity.omega.booted');
+
+  if (root[BOOT_SYM]) {
+    root[NS_KEY] = { active: false };
+    return;
+  }
+
+  // ==============================================================================
+  // 0. STRICT TARGET-DOMAIN CLASSIFIER & CORE SAFE HELPERS
+  // ==============================================================================
+  const host = (window.location.hostname || '').toLowerCase();
+  const isPH = /(?:^|\.)pornhub(?:premium)?\.(?:com|org|net)$/i.test(host);
+  const isCossora = /(?:^|\.)cossora(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isCosplay =
+    /(?:^|\.)cosplaytele(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host) ||
+    isCossora;
+  const isHentaiZ = /(?:^|\.)hentai(?:z|vs)[0-9]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isHentaiZPortal = /^(?:www\.)?hentaiz\.to$/i.test(host);
+  const isHaitenPlayer = /(?:^|\.)haiten(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isRule34 = /(?:^|\.)rule34\.xxx$/i.test(host);
+  const isRule34Video = /(?:^|\.)rule34video\.com$/i.test(host);
+  const isPhimSexHay = /(?:^|\.)phimsex(?:hay|moi)[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isXNhau = /(?:^|\.)xnhau[0-9]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+
+  const isTargetSite =
+    isPH ||
+    isCosplay ||
+    isHentaiZ ||
+    isHaitenPlayer ||
+    isRule34 ||
+    isRule34Video ||
+    isPhimSexHay ||
+    isXNhau;
+
+  if (!isTargetSite) {
+    root[NS_KEY] = { active: false };
+    return;
+  }
+
+  root[BOOT_SYM] = true;
+
+  const defineSafe = (obj, prop, descriptor) => {
+    try {
+      Object.defineProperty(obj, prop, descriptor);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const defineNoopFn = (prop, target = window) => {
+    const noop = () => { };
+    if (!defineSafe(target, prop, {
+      get: () => noop,
+      set: () => { },
+      configurable: false
+    })) {
+      try { target[prop] = noop; } catch (e) { }
+    }
+  };
+
+  const defineConst = (prop, value, target = window) => {
+    if (!defineSafe(target, prop, {
+      get: () => value,
+      set: () => { },
+      configurable: false,
+      enumerable: true
+    })) {
+      try { target[prop] = value; } catch (e) { }
+    }
+  };
+
+  const onReady = (fn) => {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn, { once: true });
+    } else {
+      fn();
+    }
+  };
+
+  const observeDocument = (cb) => {
+    if (typeof MutationObserver !== 'function') return null;
+    const obs = new MutationObserver(cb);
+    try {
+      obs.observe(document, { childList: true, subtree: true });
+    } catch (e) {
+      onReady(() => {
+        const docRoot = document.documentElement || document.body;
+        if (docRoot) {
+          try { obs.observe(docRoot, { childList: true, subtree: true }); } catch (err) { }
+        }
+      });
+    }
+    return obs;
+  };
+
+  const injectStyle = (id, cssText) => {
+    const mount = () => {
+      const existing = document.getElementById(id);
+      if (existing) {
+        if (existing.textContent !== cssText) existing.textContent = cssText;
+        return true;
+      }
+      const parent = document.head || document.documentElement;
+      if (!parent) return false;
+      const style = document.createElement('style');
+      style.id = id;
+      style.textContent = cssText;
+      parent.appendChild(style);
+      return true;
+    };
+
+    if (mount()) return;
+    const obs = observeDocument(() => {
+      if (mount() && obs) obs.disconnect();
+    });
+    onReady(() => {
+      mount();
+      if (obs) obs.disconnect();
+    });
+  };
+
+  const normalizeUrlStr = (input) => {
+    if (!input) return '';
+    if (typeof input === 'string') return input.trim();
+    if (input instanceof URL) return input.href;
+    if (typeof input === 'object' && typeof input.url === 'string') return input.url.trim();
+    try {
+      return String(input).trim();
+    } catch (e) {
+      return '';
+    }
+  };
+
+  const parseUrlSafe = (raw) => {
+    const str = normalizeUrlStr(raw);
+    if (!str) return null;
+    try {
+      const base = window.location && window.location.href && window.location.href !== 'about:blank'
+        ? window.location.href
+        : 'https://' + (host || 'localhost') + '/';
+      return new URL(str, base);
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const getSiteBase = (hostname) => {
+    const parts = (hostname || '').toLowerCase().split('.').filter(Boolean);
+    if (parts.length <= 2) return parts.join('.');
+    const sld = parts[parts.length - 2];
+    if (parts.length >= 3 && /^(?:co|com|net|org|gov|edu|ac)$/i.test(sld) && parts[parts.length - 1].length === 2) {
+      return parts.slice(-3).join('.');
+    }
+    return parts.slice(-2).join('.');
+  };
+
+  const currentSiteBase = getSiteBase(host);
+
+  const isSameSiteUrl = (raw) => {
+    const parsed = parseUrlSafe(raw);
+    if (!parsed) return false;
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const targetHost = parsed.hostname.toLowerCase();
+    return targetHost === host ||
+      targetHost.endsWith('.' + currentSiteBase) ||
+      targetHost === currentSiteBase;
+  };
+
   // ==============================================================================
   // 1. UNIVERSAL AD-NETWORK ENGINE (AUTO-DETECTION + DYNAMIC WASM NEUTRALIZER)
   // ==============================================================================
@@ -107,7 +280,6 @@
   const UNIVERSAL_AD_PATH_RE = /(?:\/(?:on|bn)\.js(?:$|\?)|\/lv\/esnk\/|\/jserror\?type=banner_static|\/sbar\.json|\/sfp\.js|\/dnn2hkn8|\/puclc\?|\/pixel\/(?:ase|sbs|sbe|sbls))/i;
   const SAFE_THIRD_PARTY_CDN_RE = /^(?:challenges\.cloudflare\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|code\.jquery\.com|ajax\.googleapis\.com|fonts\.googleapis\.com)$/i;
 
-  // Engine armers (idempotent, có thể gọi chủ động theo site profile hoặc tự kích hoạt khi phát hiện ad-network)
   let adsterraArmed = false;
   const armAdsterraEngine = () => {
     if (adsterraArmed) return;
@@ -144,7 +316,7 @@
     }
   };
 
-  // Dynamic WASM-Recovery Auto-Neutralizer: tự động trích xuất & vô hiệu hóa hàm recovery xoay tên trong onerror/onload
+  // Dynamic WASM-Recovery Auto-Neutralizer
   const WASM_RECOVERY_CALL_RE = /^\s*(?:(?:window|self|globalThis)\.)?([a-zA-Z_$][a-zA-Z0-9_$]{3,24})\s*\(/;
   const PROTECTED_GLOBAL_NAMES = new Set([
     'console', 'document', 'window', 'self', 'globalThis', 'top', 'parent', 'frames',
@@ -218,7 +390,6 @@
     const lower = str.toLowerCase();
 
     const parsed = parseUrlSafe(str);
-    // Không bao giờ chặn Cloudflare Turnstile hoặc iframe player nội bộ /player/html.php
     if (parsed && parsed.hostname.toLowerCase() === 'challenges.cloudflare.com') {
       return false;
     }
@@ -238,12 +409,10 @@
 
     const pathAndQuery = parsed ? (parsed.pathname + parsed.search) : str;
 
-    // Chặn first-party ad/auction endpoints của Pornhub (/_xa/ads & /_xa/ads_batch)
     if (isPH && /\/_xa\/ads(?:_batch)?(?:$|\?|\/)/i.test(pathAndQuery)) {
       return true;
     }
 
-    // Universal Adsterra / Clickadu / PopAds / PopCash path detection trên mọi target site
     if (ADSTERRA_HEX_PATH_RE.test(pathAndQuery) || ADSTERRA_EXTRA_PATH_RE.test(pathAndQuery)) {
       armAdsterraEngine();
       return true;
@@ -264,8 +433,10 @@
     ? Object.getOwnPropertyDescriptor(window.HTMLIFrameElement.prototype, 'src')
     : null;
 
-  let onPlayerScriptCreated = null;
-  let isSiteBlockedNode = null;
+  const hooks = {
+    onPlayerScriptCreated: null,
+    isSiteBlockedNode: null
+  };
 
   const isCrossOriginCfAsyncDisabled = (url) => {
     if (!url || isSameSiteUrl(url)) return false;
@@ -277,7 +448,7 @@
     if (!node || node.tagName !== 'SCRIPT') return false;
     if (node.__agBlockedScript) return true;
     const src = node.getAttribute('src') || node.getAttribute('data-src') || '';
-    if (onPlayerScriptCreated && onPlayerScriptCreated(node, src)) {
+    if (hooks.onPlayerScriptCreated && hooks.onPlayerScriptCreated(node, src)) {
       return false;
     }
     if (isAdScript(src)) return true;
@@ -303,17 +474,17 @@
     const tag = node.tagName;
     if (tag === 'SCRIPT') {
       const src = node.getAttribute('src') || node.getAttribute('data-src') || '';
-      if (onPlayerScriptCreated && onPlayerScriptCreated(node, src)) {
+      if (hooks.onPlayerScriptCreated && hooks.onPlayerScriptCreated(node, src)) {
         return false;
       }
       if (isUniversalAdScriptNode(node)) return true;
-      if (isSiteBlockedNode && isSiteBlockedNode(node)) return true;
+      if (hooks.isSiteBlockedNode && hooks.isSiteBlockedNode(node)) return true;
       return false;
     }
     if (tag === 'IFRAME') {
       const src = node.getAttribute('src') || '';
       if (isAdScript(src)) return true;
-      if (isSiteBlockedNode && isSiteBlockedNode(node)) return true;
+      if (hooks.isSiteBlockedNode && hooks.isSiteBlockedNode(node)) return true;
       return false;
     }
     if (tag === 'TEMPLATE' && node.getAttribute('data-r34c') === 'ads') {
@@ -344,7 +515,6 @@
     return false;
   };
 
-  // Chặn đồng bộ trước khi trình duyệt tải/chạy script & iframe động (hiệu quả cả trên Chrome & Safari iOS)
   if (window.Node && window.Node.prototype) {
     const origAppendChild = window.Node.prototype.appendChild;
     const origInsertBefore = window.Node.prototype.insertBefore;
@@ -389,7 +559,7 @@
         if (el.__agBlockedScript) {
           return false;
         }
-        if (onPlayerScriptCreated && onPlayerScriptCreated(el, val)) {
+        if (hooks.onPlayerScriptCreated && hooks.onPlayerScriptCreated(el, val)) {
           return true;
         }
         if (
@@ -493,7 +663,6 @@
     return el;
   };
 
-  // Universal script/iframe sweep cho cả SSR HTML & phần tử thêm động (mọi target site đều được bảo vệ WASM-recovery tự động)
   const purgeUniversalAdNode = (node) => {
     if (!node || node.nodeType !== 1) return;
     if (node.tagName === 'SCRIPT') {
@@ -534,7 +703,6 @@
     purgeUniversalAdNode(document.documentElement);
   });
 
-  // Chặn fetch, XHR & sendBeacon gọi mạng quảng cáo toàn cục (hỗ trợ string, URL & Request)
   if (typeof window.fetch === 'function') {
     const origFetch = window.fetch;
     try {
@@ -633,3 +801,246 @@
       };
     }
   }
+
+  // ==============================================================================
+  // 2. UNIVERSAL POPUP/POPUNDER KILLER & DIRECT-LINK UNWRAPPER ENGINE
+  // ==============================================================================
+  const isStrictStreamingSite =
+    (isHentaiZ && !isHentaiZPortal) || isCossora || isPhimSexHay || isXNhau || isRule34Video;
+
+  const isBlockedPopupUrl = (rawUrl) => {
+    const str = normalizeUrlStr(rawUrl);
+    if (!str || /^about:blank/i.test(str)) {
+      return isStrictStreamingSite;
+    }
+    const lower = str.toLowerCase();
+    if (
+      isAdScript(str) ||
+      lower.includes('interstitial') ||
+      lower.includes('shorturl.at') ||
+      lower.includes('ouo.io') ||
+      lower.includes('ouo.press') ||
+      lower.includes('exe.io') ||
+      lower.includes('shrinkme.io') ||
+      lower.includes('fc.lc') ||
+      ((isPhimSexHay || isXNhau) && lower.includes('bit.ly'))
+    ) {
+      return true;
+    }
+    if (isStrictStreamingSite && !isSameSiteUrl(str)) {
+      return true;
+    }
+    return false;
+  };
+
+  const nativeOpen = window.open;
+  try {
+    window.open = function (url) {
+      if (isBlockedPopupUrl(url)) {
+        return null;
+      }
+      return nativeOpen.apply(window, arguments);
+    };
+  } catch (e) { }
+
+  if (window.HTMLAnchorElement && window.HTMLAnchorElement.prototype) {
+    const origAnchorClick = window.HTMLAnchorElement.prototype.click;
+    window.HTMLAnchorElement.prototype.click = function () {
+      const href = this.href || this.getAttribute('href') || '';
+      const parsedHref = parseUrlSafe(href);
+      const isHttpExternal = !!(
+        parsedHref &&
+        (parsedHref.protocol === 'http:' || parsedHref.protocol === 'https:') &&
+        !isSameSiteUrl(href)
+      );
+      const isHiddenPopAnchor = isPhimSexHay && /^bb\d+$/i.test(this.id || '');
+      const hasDownloadAttr = typeof this.hasAttribute === 'function' && this.hasAttribute('download');
+
+      if (
+        isAdScript(href) ||
+        isHiddenPopAnchor ||
+        (!hasDownloadAttr && !this.isConnected && isHttpExternal && this.target === '_blank') ||
+        (!hasDownloadAttr && isStrictStreamingSite && isHttpExternal)
+      ) {
+        return;
+      }
+      return origAnchorClick.apply(this, arguments);
+    };
+  }
+
+  window.addEventListener('click', (e) => {
+    const target = e.target;
+    const anchor = target && target.closest ? target.closest('a[href]') : null;
+    if (!anchor) return;
+    const href = anchor.href || anchor.getAttribute('href') || '';
+    if (!href) return;
+    if (isAdScript(href)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    const hasDownloadAttr = typeof anchor.hasAttribute === 'function' && anchor.hasAttribute('download');
+    if (e.isTrusted === false && !hasDownloadAttr && isBlockedPopupUrl(href)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  defineSafe(window, 'popunder', {
+    get: () => ({}),
+    set: () => { },
+    configurable: true
+  });
+
+  defineSafe(window, 'pop', {
+    get: () => ({ defaults: {}, misc: {} }),
+    set: () => { },
+    configurable: true
+  });
+
+  defineSafe(window, 'PopAds', {
+    get: () => ({ push: () => 0, open: () => { }, init: () => { } }),
+    set: () => { },
+    configurable: true
+  });
+
+  defineSafe(window, '_pop', {
+    get: () => ({ push: () => 0, length: 0 }),
+    set: () => { },
+    configurable: true
+  });
+
+  defineSafe(window, 'popns', {
+    get: () => '',
+    set: () => { },
+    configurable: true
+  });
+
+  const SHORTENER_LINK_SELECTOR = [
+    'a[href*="ouo.io/"]',
+    'a[href*="ouo.press/"]',
+    'a[href*="exe.io/"]',
+    'a[href*="shrinkme.io/"]'
+  ].join(', ');
+
+  const SHORTENER_HOST_RE = /(?:^|\.)(?:ouo\.(?:io|press)|exe\.io|shrinkme\.io)$/i;
+
+  const unwrapShortenerUrl = (rawHref) => {
+    const parsed = parseUrlSafe(rawHref);
+    if (!parsed || !SHORTENER_HOST_RE.test(parsed.hostname)) return null;
+    let realTarget = parsed.searchParams.get('s') || parsed.searchParams.get('url');
+    if (!realTarget) return null;
+    realTarget = realTarget.trim();
+    for (let i = 0; i < 2 && /^https?%3a/i.test(realTarget); i++) {
+      try {
+        realTarget = decodeURIComponent(realTarget);
+      } catch (e) {
+        break;
+      }
+    }
+    if (!/^https?:\/\//i.test(realTarget)) return null;
+    let targetParsed = null;
+    try {
+      targetParsed = new URL(realTarget);
+    } catch (e) {
+      return null;
+    }
+    if (targetParsed.protocol !== 'http:' && targetParsed.protocol !== 'https:') {
+      return null;
+    }
+    if (isAdScript(targetParsed.href)) return null;
+    return targetParsed.href;
+  };
+
+  const restoreDirectLinks = (docRoot = document) => {
+    if (!docRoot || !docRoot.querySelectorAll) return;
+    const links = docRoot.querySelectorAll(SHORTENER_LINK_SELECTOR);
+    links.forEach(a => {
+      try {
+        const unwrapped = unwrapShortenerUrl(a.href || a.getAttribute('href') || '');
+        if (unwrapped) {
+          a.href = unwrapped;
+        }
+      } catch (e) { }
+    });
+  };
+
+  onReady(() => {
+    if (!isCossora) restoreDirectLinks(document);
+  });
+
+  // ==============================================================================
+  // SHARED RUNTIME BRIDGE (CONSUMED BY ENGINES, SITES & MAIN BOOTSTRAP)
+  // ==============================================================================
+  const sites = [];
+  const postBootHooks = [];
+
+  const AG = {
+    version: '8.1',
+    active: true,
+    halted: false,
+    env: {
+      host,
+      currentSiteBase,
+      isPH,
+      isCossora,
+      isCosplay,
+      isHentaiZ,
+      isHentaiZPortal,
+      isHaitenPlayer,
+      isRule34,
+      isRule34Video,
+      isPhimSexHay,
+      isXNhau,
+      isTargetSite,
+      isStrictStreamingSite
+    },
+    hooks,
+    util: {
+      defineSafe,
+      defineNoopFn,
+      defineConst,
+      onReady,
+      observeDocument,
+      injectStyle,
+      normalizeUrlStr,
+      parseUrlSafe,
+      getSiteBase,
+      isSameSiteUrl
+    },
+    net: {
+      BLOCKED_DOMAINS,
+      isAdScript,
+      armAdsterraEngine,
+      armClickaduEngine,
+      armBannerNetworkEngine,
+      purgeUniversalAdNode,
+      restoreDirectLinks
+    },
+    engines: {},
+    registerSite: (name, matcher, runner) => {
+      sites.push({ name, matcher: !!matcher, runner });
+    },
+    registerPostBoot: (fn) => {
+      if (typeof fn === 'function') postBootHooks.push(fn);
+    },
+    boot: () => {
+      if (AG._booted) return;
+      AG._booted = true;
+      for (let i = 0; i < sites.length; i++) {
+        const site = sites[i];
+        if (!site.matcher) continue;
+        const result = site.runner(AG);
+        if (result === false || AG.halted) {
+          AG.halted = true;
+          return;
+        }
+      }
+      for (let i = 0; i < postBootHooks.length; i++) {
+        postBootHooks[i](AG);
+      }
+    }
+  };
+
+  root[NS_KEY] = AG;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,11 +1,13 @@
-# Ultimate Mobile AdBlocker & Pro Experience (OMEGA v8.0)
+# Ultimate Mobile AdBlocker & Pro Experience (OMEGA v8.1)
 
-Userscript + bộ lọc AdGuard/uBlock kiến trúc **Modular Universal Engine v8.0**: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, mở link tải trực tiếp, tua 10s & chống tắt màn hình cho 7 hệ web mục tiêu (chạy chặt chẽ theo danh sách domain, không ảnh hưởng các web thường).
+Userscript + bộ lọc AdGuard/uBlock kiến trúc **Modular Universal Engine v8.1**: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, mở link tải trực tiếp, tua 10s & chống tắt màn hình cho 7 hệ web mục tiêu (chạy chặt chẽ theo danh sách domain, không ảnh hưởng các web thường).
 
-## Cài đặt nhanh (1 file chính)
+## Cài đặt nhanh
 
-- **Userscript (Tampermonkey / Violentmonkey / AdGuard / Stay / Safari Userscripts)**:
+- **File chính gọn (~94 dòng, dùng `@require` nạp 4 module từ GitHub — khuyên dùng cho Tampermonkey / Violentmonkey / AdGuard / Stay)**:
   https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/pornhub_mobile_ultimate_adblock.user.js
+- **Bản gộp full dự phòng (cho trình quản lý Safari/iOS không hỗ trợ `@require`)**:
+  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/pornhub_mobile_ultimate_adblock.bundle.user.js
 - **Bộ lọc mạng AdGuard / uBlock Origin (khuyên dùng kèm để chặn ở tầng mạng)**:
   https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/pornhub_adblock_filters.txt
 
@@ -21,35 +23,22 @@ Userscript + bộ lọc AdGuard/uBlock kiến trúc **Modular Universal Engine v
 | **PhimSexHay / PhimSexMoi** | `phimsexhay.*`, `phimsexmoi.*` | Diệt `ol()` (hết trễ 500ms khi bấm link), bỏ qua TVC đầu phim, xóa `#xxbmPopup`, catfish, banner & tracker `waust.at`/`dtscout` |
 | **XNhau** | `xnhau.nz`, `xnhau.sale`, `xnhau.*` | Bọc an toàn `xnPlayer` & `xnConf`, xử lý chống xoay vòng `/player/html.php` (`is-ad-visible`/`xnp-cover`), vô hiệu hóa `clkGate` & WASM recovery |
 
-## Cấu trúc mã nguồn tách module (`src/`)
-
-Toàn bộ mã nguồn được tách thành 14 file nhỏ dễ bảo trì, sau đó ghép vào 1 file chính `pornhub_mobile_ultimate_adblock.user.js` qua `build.js`:
+## Cấu trúc gọn (1 file chính + 4 module độc lập)
 
 ```text
-├── pornhub_mobile_ultimate_adblock.user.js   # File JS chính (đầy đủ toàn bộ, tự build từ src/)
-├── pornhub_adblock_filters.txt               # Bộ lọc AdGuard / uBlock Origin đồng bộ 1-1
-├── build.js                                  # Script ghép module & kiểm tra cú pháp (0 dependency)
-└── src/
-    ├── meta.js                               # Header Userscript (@match, @include, @updateURL)
-    ├── core/
-    │   ├── env.js                            # Phân loại domain chặt chẽ & helper an toàn
-    │   ├── network.js                        # 82 blocked domains, path engine, Dynamic WASM Neutralizer, fetch/XHR/DOM hooks
-    │   └── popup.js                          # Chặn window.open, detached <a>.click(), popunder globals & giải bọc link rút gọn
-    ├── engines/
-    │   ├── ux.js                             # Tua chạm đúp ±10s (hỗ trợ ArtPlayer/JWPlayer/FluidPlayer) & WakeLock
-    │   ├── kvs.js                            # Universal KVS Player Engine (kt_player, xnPlayer, /player/html.php)
-    │   └── halim.js                          # Universal Halim / WP-XXX Theme Engine (ol(), TVC, popup, catfish)
-    └── sites/
-        ├── pornhub.js
-        ├── cosplaytele.js
-        ├── hentaiz.js
-        ├── rule34.js
-        ├── phimsexhay.js
-        ├── xnhau.js
-        └── bootstrap.js                      # Auto-detect fallback
+├── pornhub_mobile_ultimate_adblock.user.js       # File chính gọn (~94 dòng): metadata + 4 @require + boot()
+├── dist/
+│   └── pornhub_mobile_ultimate_adblock.bundle.user.js  # Bản gộp full dự phòng (tự build từ modules/)
+├── modules/
+│   ├── core.js                                   # Phân loại domain, 82 blocked domains, WASM neutralizer, fetch/XHR/popup shield
+│   ├── engines.js                                # Mobile UX (tua ±10s, WakeLock), KVS engine, Halim/WP-XXX engine
+│   ├── sites-global.js                           # Pornhub, CosplayTele/Cossora, Rule34.xxx, Rule34Video
+│   └── sites-vn.js                               # HentaiZ/Haiten, PhimSexHay/PhimSexMoi, XNhau + auto-detect fallback
+├── pornhub_adblock_filters.txt                   # Bộ lọc AdGuard / uBlock Origin đồng bộ 1-1
+└── build.js                                      # Đồng bộ file chính, bản dist/ và kiểm tra cú pháp (0 dependency)
 ```
 
-## Tự build lại file chính sau khi sửa `src/`
+## Tự đồng bộ lại sau khi sửa `modules/`
 
 ```bash
 npm run build

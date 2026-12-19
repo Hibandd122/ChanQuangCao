@@ -1,11 +1,40 @@
+(function (root) {
+  'use strict';
+
+  const AG = root.__AG_OMEGA__;
+  if (!AG || !AG.active) return;
+
+  const {
+    currentSiteBase,
+    isPH,
+    isCosplay,
+    isCossora,
+    isRule34,
+    isRule34Video
+  } = AG.env;
+  const {
+    defineSafe,
+    defineNoopFn,
+    defineConst,
+    onReady,
+    observeDocument,
+    injectStyle
+  } = AG.util;
+  const {
+    isAdScript,
+    armBannerNetworkEngine,
+    restoreDirectLinks
+  } = AG.net;
+  const {
+    setupDoubleTapSeek,
+    hookWakeLock,
+    attachKvsEngine
+  } = AG.engines;
+
   // ==============================================================================
   // 4. PROFILE: PORNHUB & PORNHUBPREMIUM MOBILE (AGE MODAL, PREROLL/PAUSEROLL, 1080P)
   // ==============================================================================
-  if (isPH) {
-    // Lưu ý: KHÔNG set VIDEO_MANAGE = true vì phub.js kiểm tra `typeof VIDEO_MANAGE !== 'undefined' ? VIDEO_MANAGE : VIDEO_SHOW`,
-    // gán boolean true sẽ làm hỏng modal Thêm vào Playlist / Watch Later / Thêm Tag. Chỉ cần VIDEO_EDITOR = true là đủ tắt showPrerollVar!
-    // LƯU Ý: KHÔNG gọi defineNoopFn('requestHb') ở document-start vì Pornhub inline script #8 khai báo top-level `function requestHb(url)`
-    // sẽ ném SyntaxError; XHR /_xa/ads(?:_batch)? blocking đã chặn sạch 100% lời gọi requestHb(), và ta ghi đè an toàn trong onReady.
+  AG.registerSite('pornhub', isPH, () => {
     defineConst('abp1', 1);
     defineConst('VIDEO_EDITOR', true);
 
@@ -71,7 +100,6 @@
       configurable: true
     });
 
-    // Bọc MGP.createPlayer ngay khi mobile-player.min.js nạp để chặn outstream, pause/post roll & gỡ giới hạn 720p HLS mobile
     const createNoopOutstreamPlayer = () => ({
       play: () => { },
       pause: () => { },
@@ -147,7 +175,6 @@
       configurable: true
     });
 
-    // Ghi cookie đồng bộ trên cả root domain & host-only (cookieConsent='3' tránh kích hoạt full banner & xóa localStorage!)
     const phRootDomain = '.' + currentSiteBase;
     const cookiesToSet = [
       { k: 'accessAgeDisclaimerPH', v: '2' },
@@ -195,7 +222,6 @@
         return obj;
       };
 
-      // Giữ _mgUtils = undefined ban đầu để mg_utils.js (`window.MG_Utils || function(){...}()`) khởi tạo đầy đủ
       let _mgUtils = window.MG_Utils ? wrapMgUtils(window.MG_Utils) : undefined;
       defineSafe(window, 'MG_Utils', {
         get: () => _mgUtils,
@@ -269,7 +295,6 @@
 
       let removedAgeModal = false;
 
-      // Xử lý modal MG_Modal v2.0.0 (#modalWrapMTubes) & PornhubPremium (#expired-enter-modal)
       document.querySelectorAll('#modalWrapMTubes, .mgModalContainer, .modalContainer').forEach(wrap => {
         if (!isAgeModalWrap(wrap)) return;
         const enterBtn = wrap.querySelector('.js-closeAgeModal, #enterSiteBtn, .js-enterSite');
@@ -284,7 +309,6 @@
         removedAgeModal = true;
       });
 
-      // Xử lý các node age/expired đứng độc lập ngoài #modalWrapMTubes
       document.querySelectorAll(AGE_MODAL_INNER_SELECTOR).forEach(el => {
         if (el.id === 'js-ageDisclaimerModal' && !allowRemoveLegacyOverlay) return;
         const enterBtn = el.querySelector('.js-closeAgeModal, #enterSiteBtn, .js-enterSite');
@@ -296,7 +320,6 @@
         removedAgeModal = true;
       });
 
-      // Chỉ xóa #ageDisclaimerOverlay / #ageDisclaimerMainBG sau khi DOMContentLoaded inline script chạy xong để tránh uncaught TypeError
       if (allowRemoveLegacyOverlay) {
         const legacyNodes = document.querySelectorAll(AGE_OVERLAY_SELECTOR);
         if (legacyNodes.length > 0) {
@@ -333,7 +356,7 @@
       if (vkey) {
         try { window.stop(); } catch (e) { }
         window.location.replace('/view_video.php?viewkey=' + encodeURIComponent(vkey));
-        return;
+        return false;
       }
     }
 
@@ -366,7 +389,6 @@
     };
     cleanPlayerConfig();
 
-    // Lưu ý: KHÔNG dùng [class*="adRoll"] vì mobile-player.min.js gắn class `adRollRunning`/`adRollReady` trực tiếp lên khung player chính!
     const PH_AD_SELECTORS = [
       'ins.adsbytrafficjunky',
       '.adRollContainer',
@@ -447,7 +469,6 @@
       }
     `);
 
-    // Lưu ý: mobile-player.min.js đã có sẵn tua chạm đúp 10s + giữ tua 2x (auto-skipped bởi hasNativeDoubleTapPlayer)
     onReady(() => {
       if (typeof window.requestHb === 'function') {
         try { window.requestHb = () => { }; } catch (e) { }
@@ -475,4 +496,350 @@
         }
       }, 800);
     });
-  }
+  });
+
+  // ==============================================================================
+  // 5. PROFILE: COSPLAYTELE & COSSORA.STREAM (DIRECT DOWNLOAD & POPUP KILL)
+  // ==============================================================================
+  AG.registerSite('cosplaytele', isCosplay, () => {
+    if (!isCossora) {
+      defineSafe(window, 'domains', {
+        get: () => [],
+        set: () => { },
+        configurable: false
+      });
+
+      defineSafe(window, 'ouo_token', {
+        get: () => '',
+        set: () => { },
+        configurable: false
+      });
+    }
+
+    if (isCossora) {
+      defineConst('adBlocked', false);
+
+      const noopDet = Object.freeze({
+        addListener: () => { },
+        removeListener: () => { },
+        launch: () => { },
+        stop: () => { },
+        setDetectDelay: () => { },
+        isLaunch: () => false
+      });
+      defineSafe(window, 'devtoolsDetector', {
+        get: () => noopDet,
+        set: () => { },
+        configurable: true
+      });
+    }
+
+    const purgeCosplayNode = (node) => {
+      if (!node || node.nodeType !== 1) return;
+      if (!isCossora && node.tagName === 'A') {
+        const href = node.getAttribute('href') || '';
+        if (href.includes('ourdreamersai13.com') || href.includes('ourdream.ai')) {
+          const imgWrap = node.closest ? node.closest('.img') : null;
+          if (imgWrap) imgWrap.remove();
+          else node.remove();
+          return;
+        }
+        if (href.includes('shorturl.at')) {
+          const menuLi = node.closest ? node.closest('li.menu-item') : null;
+          if (menuLi) menuLi.remove();
+          else node.remove();
+          return;
+        }
+      }
+      if (!isCossora && node.querySelectorAll) {
+        node.querySelectorAll('a[href*="ourdreamersai13.com"], a[href*="ourdream.ai"], a[href*="shorturl.at"]').forEach(el => {
+          if (el !== node) purgeCosplayNode(el);
+        });
+      }
+    };
+
+    if (!isCossora) {
+      observeDocument((mutations) => {
+        for (const m of mutations) {
+          for (const node of m.addedNodes) {
+            purgeCosplayNode(node);
+          }
+        }
+      });
+    }
+
+    if (isCossora) {
+      document.addEventListener('contextmenu', (e) => {
+        e.stopPropagation();
+      }, true);
+
+      document.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toLowerCase();
+        const isInspectOrCopy =
+          key === 'f12' ||
+          ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) ||
+          ((e.ctrlKey || e.metaKey) && (key === 'u' || key === 's' || key === 'c'));
+        if (isInspectOrCopy) {
+          e.stopPropagation();
+        }
+      }, true);
+    }
+
+    const COSPLAY_AD_SELECTORS = [
+      '#menu-item-313556',
+      '#menu-item-512186',
+      '.menu-item-313556',
+      '.menu-item-512186',
+      '#image_235750499',
+      'a[href*="ourdreamersai13.com"]',
+      'a[href*="ourdream.ai"]',
+      'a[href*="shorturl.at"]',
+      'iframe[src*="googletagmanager"]'
+    ];
+
+    const cosplayExtraCss = isCossora
+      ? `
+      body > .popup {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      `
+      : `
+      li.menu-item:has(> a[href*="shorturl.at"]),
+      .img:has(a[href*="ourdreamersai13.com"]),
+      .img:has(a[href*="ourdream.ai"]) {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      a.button.alert {
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4) !important;
+        transition: transform 0.2s ease !important;
+      }
+      a.button.alert:hover {
+        transform: scale(1.05) !important;
+      }
+      `;
+
+    injectStyle('antigravity-cosplay-clean', `
+      ${COSPLAY_AD_SELECTORS.join(',\n      ')} {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      ${cosplayExtraCss}
+    `);
+
+    onReady(() => {
+      if (!isCossora) {
+        purgeCosplayNode(document.documentElement);
+        restoreDirectLinks(document);
+      }
+      setupDoubleTapSeek();
+      hookWakeLock();
+      setInterval(() => {
+        if (!isCossora) restoreDirectLinks(document);
+        setupDoubleTapSeek();
+        hookWakeLock();
+      }, 1000);
+    });
+  });
+
+  // ==============================================================================
+  // 6. PROFILE: RULE34.XXX (JUICYADS, EXOCLICK/MAGSRV, TRAFFICSTARS KILLER)
+  // ==============================================================================
+  AG.registerSite('rule34', isRule34, () => {
+    armBannerNetworkEngine({ juicy: true, exo: true, trafficStars: true });
+
+    const R34_AD_INNER_SELECTOR = 'ins.adsbyjuicy, ins[data-zoneid], ins[data-width][data-height], [id^="ts_ad_"], [data-cl-spot]';
+    const R34_INLINE_AD_RE = /\b(?:adsbyjuicy|AdProvider|TSOutstreamVideo)\b/;
+
+    const isRule34AdFlexBox = (box) => {
+      if (!box || box.querySelector('.thumb, #image, video, .content, iframe[src*="challenges.cloudflare.com"]')) {
+        return false;
+      }
+      if (box.querySelector(R34_AD_INNER_SELECTOR)) return true;
+      const frames = box.querySelectorAll('iframe[src]');
+      for (const fr of frames) {
+        if (isAdScript(fr.getAttribute('src') || '')) return true;
+      }
+      const scripts = box.querySelectorAll('script');
+      for (const sc of scripts) {
+        const src = sc.getAttribute('src') || '';
+        if (src && isAdScript(src)) return true;
+        if (!src && R34_INLINE_AD_RE.test(sc.textContent || '')) return true;
+      }
+      return false;
+    };
+
+    const purgeRule34Ads = (docRoot) => {
+      if (!docRoot || !docRoot.querySelectorAll) return;
+      docRoot.querySelectorAll('.horizontalFlexWithMargins, .horizontalFlex').forEach(box => {
+        if (isRule34AdFlexBox(box)) {
+          box.remove();
+        }
+      });
+    };
+
+    observeDocument((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (node.nodeType === 1) {
+            if (node.matches && node.matches('.horizontalFlexWithMargins, .horizontalFlex') && isRule34AdFlexBox(node)) {
+              node.remove();
+            } else {
+              purgeRule34Ads(node);
+            }
+          }
+        }
+      }
+    });
+
+    const R34_AD_SELECTORS = [
+      '.ad-box',
+      '.header-banner',
+      '.sidebar-ad',
+      'div[class*="sidebar-ad"]',
+      'ins.adsbyjuicy',
+      'ins[data-zoneid]',
+      'ins[data-width][data-height]',
+      '[id^="ts_ad_"]',
+      '[data-cl-spot]',
+      'iframe[src*="jads.co"]',
+      'iframe[src*="juicyads"]',
+      'iframe[src*="exoclick"]',
+      'iframe[src*="exosrv"]',
+      'iframe[src*="pemsrv"]',
+      'iframe[src*="magsrv"]',
+      'iframe[src*="realsrv"]',
+      'iframe[src*="exdynsrv"]',
+      'iframe[src*="tsyndicate"]',
+      'iframe[src*="trafficstars"]',
+      'iframe[src*="a-ads.com"]',
+      'iframe[src*="trafficjunky"]'
+    ];
+
+    injectStyle('antigravity-r34-clean', `
+      ${R34_AD_SELECTORS.join(',\n      ')} {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        max-height: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+    `);
+
+    onReady(() => {
+      purgeRule34Ads(document);
+      setupDoubleTapSeek();
+      hookWakeLock();
+      setInterval(() => {
+        setupDoubleTapSeek();
+        hookWakeLock();
+      }, 1000);
+    });
+  });
+
+  // ==============================================================================
+  // 7. PROFILE: RULE34VIDEO.COM (CONSENT AD KILLSWITCH + KVS ENGINE + BANNERS)
+  // ==============================================================================
+  AG.registerSite('rule34video', isRule34Video, () => {
+    const ts = Math.floor(Date.now() / 1000);
+    document.cookie = `r34_consent=1.a0.m0.${ts}; path=/; domain=.rule34video.com; max-age=15552000; SameSite=Lax; Secure`;
+    document.cookie = `r34_consent=1.a0.m0.${ts}; path=/; max-age=15552000; SameSite=Lax; Secure`;
+    document.cookie = `r34_region=eu; path=/; domain=.rule34video.com; max-age=604800; SameSite=Lax; Secure`;
+    document.cookie = `r34_region=eu; path=/; max-age=604800; SameSite=Lax; Secure`;
+
+    armBannerNetworkEngine({ juicy: true, exo: true, trafficStars: true });
+    defineNoopFn('fhxkudmv');
+
+    const kvsEngine = attachKvsEngine({
+      configGlobals: ['flashvars'],
+      playerFns: ['kt_player'],
+      playerScriptHintRe: /kt_player/i,
+      enableHtmlFrame: false
+    });
+
+    const R34V_EMPTY_WRAPPER_SELECTOR = '.item.thumb.video_6:not([data-video-card-id]), .spot-thumb, .spot_under';
+
+    const purgeR34VNode = (node) => {
+      if (!node || node.nodeType !== 1) return;
+      if (node.tagName === 'TEMPLATE' && node.getAttribute('data-r34c') === 'ads') {
+        const parent = node.parentElement;
+        node.remove();
+        if (parent && parent.matches && parent.matches(R34V_EMPTY_WRAPPER_SELECTOR)) {
+          parent.remove();
+        }
+        return;
+      }
+      if (node.matches && node.matches(R34V_EMPTY_WRAPPER_SELECTOR)) {
+        node.remove();
+        return;
+      }
+      if (node.querySelectorAll) {
+        node.querySelectorAll('template[data-r34c="ads"], .spot_under, .spot-thumb, .item.thumb.video_6:not([data-video-card-id])').forEach(el => {
+          if (el !== node) purgeR34VNode(el);
+        });
+      }
+    };
+
+    observeDocument((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          purgeR34VNode(node);
+        }
+      }
+    });
+
+    const R34V_AD_SELECTORS = [
+      '#r34c',
+      '.panel_header--promo',
+      '.sidebar_ad_buttons',
+      '.sidebar_ad',
+      '.rd-ad-cap',
+      '.footer_spots',
+      '.columns_spots',
+      '.spots',
+      '.spot_under',
+      '.spot-thumb',
+      '.item.thumb.video_6:not([data-video-card-id])',
+      '[id^="ts_ad_video"]',
+      '[data-cl-spot]',
+      'ins[data-width][data-height]',
+      'iframe[src*="dreamserve.dev"]',
+      'iframe[src*="sadbaguette.com"]',
+      'iframe[src*="trialhd.com"]',
+      'a[href*="smartfloralab.com"]',
+      'a[href*="ku34bh9la09.com"]'
+    ];
+
+    injectStyle('antigravity-r34v-clean', `
+      ${R34V_AD_SELECTORS.join(',\n      ')} {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        max-height: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+    `);
+
+    onReady(() => {
+      purgeR34VNode(document.documentElement);
+      kvsEngine.wrapAll();
+      kvsEngine.scrubAll();
+      hookWakeLock();
+      setInterval(() => {
+        kvsEngine.wrapAll();
+        hookWakeLock();
+      }, 1000);
+    });
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : window);
