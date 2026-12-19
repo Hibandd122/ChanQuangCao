@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Ultimate Mobile AdBlocker & Pro Experience (OMEGA)
 // @namespace    https://github.com/Hibandd122/ChanQuangCao
-// @version      8.3
-// @description  Modular Universal Engine v8.3: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.
+// @version      8.4
+// @description  Modular Universal Engine v8.4: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.
 // @author       [T]ris
 // @homepageURL  https://github.com/Hibandd122/ChanQuangCao
 // @supportURL   https://github.com/Hibandd122/ChanQuangCao/issues
@@ -44,6 +44,8 @@
 // @match        *://phimsexhay.ink/*
 // @match        *://*.phimsexmoi.love/*
 // @match        *://phimsexmoi.love/*
+// @match        *://*.phimsexviet35.com/*
+// @match        *://phimsexviet35.com/*
 // @match        *://*.xnhau.sale/*
 // @match        *://xnhau.sale/*
 // @match        *://*.xnhau.nz/*
@@ -64,12 +66,14 @@
 // @include      *://*.phimsexhay*.*/*
 // @include      *://phimsexmoi*.*/*
 // @include      *://*.phimsexmoi*.*/*
+// @include      *://phimsexviet*.*/*
+// @include      *://*.phimsexviet*.*/*
 // @include      *://xnhau*.*/*
 // @include      *://*.xnhau*.*/*
-// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/core.js?v=8.3
-// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/engines.js?v=8.3
-// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/sites-global.js?v=8.3
-// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/sites-vn.js?v=8.3
+// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/core.js?v=8.4
+// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/engines.js?v=8.4
+// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/sites-global.js?v=8.4
+// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/sites-vn.js?v=8.4
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==

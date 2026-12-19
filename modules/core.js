@@ -23,7 +23,7 @@
   const isHaitenPlayer = /(?:^|\.)haiten[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
   const isRule34 = /(?:^|\.)rule34\.xxx$/i.test(host);
   const isRule34Video = /(?:^|\.)rule34video\.com$/i.test(host);
-  const isPhimSexHay = /(?:^|\.)phimsex(?:hay|moi)[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isPhimSexHay = /(?:^|\.)phimsex(?:hay|moi|viet)[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
   const isXNhau = /(?:^|\.)xnhau[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
 
   const isTargetSite =
@@ -231,7 +231,11 @@
     'portalfluently.com',
     'static.nresystems.com',
     'guidepaparazzisurface.com',
-    // Rule34Video Rotated Ad/Promo Domains
+    'cdn.show-creative1.com',
+    'cdn.show-sb.com',
+    // Rule34 / Rule34Video Rotated Ad/Promo Domains
+    'endowmentoverhangutmost.com',
+    'crakrevenue.go2cloud.org',
     'dreamserve.dev',
     'sadbaguette.com',
     'trialhd.com',
@@ -264,7 +268,11 @@
     'scakuvap.com',
     'shortlink.linkroyal.workers.dev',
     'th3plus.pages.dev',
-    'vapshortlink.com'
+    'vapshortlink.com',
+    'coosync.com',
+    'onmgaqjtedci.in',
+    'bucklechemistdensity.com',
+    'displayendpointstarring.com'
   ];
 
   const BLOCKED_PATH_PATTERNS = [
@@ -277,7 +285,7 @@
 
   const ADSTERRA_HEX_PATH_RE = /^\/(?:1|3|14)\/[0-9a-f]{32}(?:$|\?)/i;
   const ADSTERRA_EXTRA_PATH_RE = /^(?:\/[0-9a-f]{32}\/invoke\.js|\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js)(?:$|\?)/i;
-  const UNIVERSAL_AD_PATH_RE = /(?:\/(?:on|bn)\.js(?:$|\?)|\/lv\/esnk\/|\/jserror\?type=banner_static|\/sbar\.json|\/sfp\.js|\/dnn2hkn8|\/puclc\?|\/pixel\/(?:ase|sbs|sbe|sbls))/i;
+  const UNIVERSAL_AD_PATH_RE = /(?:\/(?:on|bn)\.js(?:$|\?)|\/lv\/esnk\/|\/t\/\d+\/fret\/|\/get\/\d+\?[^#]*zoneid=|\/jserror\?type=(?:banner|onclick|inpage|tag)|\/sbar\.json|\/sfp\.js|\/dnn2hkn8|\/puclc\?|\/pixel\/(?:ase|sbs|sbe|sbls))/i;
   const SAFE_THIRD_PARTY_CDN_RE = /^(?:challenges\.cloudflare\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|code\.jquery\.com|ajax\.googleapis\.com|fonts\.googleapis\.com)$/i;
 
   let adsterraArmed = false;
@@ -420,6 +428,8 @@
     if (UNIVERSAL_AD_PATH_RE.test(pathAndQuery)) {
       if (/\/(?:sbar\.json|sfp\.js)/i.test(pathAndQuery)) {
         armAdsterraEngine();
+      } else if (/\/(?:t\/\d+\/fret\/|get\/\d+\?[^#]*zoneid=|lv\/esnk\/)/i.test(pathAndQuery)) {
+        armClickaduEngine();
       }
       return true;
     }
@@ -466,6 +476,9 @@
     if (node.getAttribute('data-cfasync') === 'false' && isCrossOriginCfAsyncDisabled(src)) {
       return true;
     }
+    if (node.settings && typeof node.settings === 'object' && isCrossOriginCfAsyncDisabled(src)) {
+      return true;
+    }
     return false;
   };
 
@@ -488,6 +501,9 @@
       return false;
     }
     if (tag === 'TEMPLATE' && node.getAttribute('data-r34c') === 'ads') {
+      return true;
+    }
+    if (typeof node.hasAttribute === 'function' && node.hasAttribute('data-cl-overlay')) {
       return true;
     }
     return false;
@@ -536,6 +552,48 @@
     }
   }
 
+  if (window.Element && window.Element.prototype) {
+    const wrapVariadicInsert = (proto, methodName, keepSelfOnEmpty = false) => {
+      const origFn = proto[methodName];
+      if (typeof origFn !== 'function') return;
+      try {
+        proto[methodName] = function () {
+          if (arguments.length === 0) return origFn.apply(this, arguments);
+          const filtered = [];
+          let blockedAny = false;
+          for (let i = 0; i < arguments.length; i++) {
+            const arg = arguments[i];
+            if (arg && typeof arg === 'object' && sanitizeBeforeInsert(arg)) {
+              blockedAny = true;
+              continue;
+            }
+            filtered.push(arg);
+          }
+          if (!blockedAny) return origFn.apply(this, arguments);
+          if (filtered.length === 0 && keepSelfOnEmpty) return;
+          if (filtered.length === 0) return;
+          return origFn.apply(this, filtered);
+        };
+      } catch (e) { }
+    };
+
+    wrapVariadicInsert(window.Element.prototype, 'append', false);
+    wrapVariadicInsert(window.Element.prototype, 'prepend', false);
+    wrapVariadicInsert(window.Element.prototype, 'before', false);
+    wrapVariadicInsert(window.Element.prototype, 'after', false);
+    wrapVariadicInsert(window.Element.prototype, 'replaceWith', true);
+
+    const origInsertAdjacentElement = window.Element.prototype.insertAdjacentElement;
+    if (typeof origInsertAdjacentElement === 'function') {
+      try {
+        window.Element.prototype.insertAdjacentElement = function (position, element) {
+          if (sanitizeBeforeInsert(element)) return element;
+          return origInsertAdjacentElement.apply(this, arguments);
+        };
+      } catch (e) { }
+    }
+  }
+
   const origCreateElement = document.createElement;
   document.createElement = function (tagName) {
     const el = origCreateElement.apply(this, arguments);
@@ -564,7 +622,8 @@
         }
         if (
           isAdScript(val) ||
-          (el.getAttribute('data-cfasync') === 'false' && isCrossOriginCfAsyncDisabled(val))
+          (el.getAttribute('data-cfasync') === 'false' && isCrossOriginCfAsyncDisabled(val)) ||
+          (el.settings && typeof el.settings === 'object' && isCrossOriginCfAsyncDisabled(val))
         ) {
           markBlockedScript();
           return false;
@@ -677,8 +736,12 @@
       }
       return;
     }
+    if (typeof node.hasAttribute === 'function' && node.hasAttribute('data-cl-overlay')) {
+      node.remove();
+      return;
+    }
     if (node.querySelectorAll) {
-      node.querySelectorAll('script[src], script[data-src], script[data-clbaid], script[data-clocid], script[data-xnag], script[data-r34c="ads"], script[data-cfasync="false"], iframe[src]').forEach(el => {
+      node.querySelectorAll('script[src], script[data-src], script[data-clbaid], script[data-clocid], script[data-xnag], script[data-r34c="ads"], script[data-cfasync="false"], iframe[src], [data-cl-overlay]').forEach(el => {
         if (el !== node) purgeUniversalAdNode(el);
       });
     }
@@ -833,40 +896,208 @@
     return false;
   };
 
-  const nativeOpen = window.open;
-  try {
-    window.open = function (url) {
-      if (isBlockedPopupUrl(url)) {
-        return null;
-      }
-      return nativeOpen.apply(window, arguments);
-    };
-  } catch (e) { }
+  const isHttpExternalUrl = (raw) => {
+    const parsed = parseUrlSafe(raw);
+    return !!(
+      parsed &&
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      !isSameSiteUrl(raw)
+    );
+  };
 
-  if (window.HTMLAnchorElement && window.HTMLAnchorElement.prototype) {
-    const origAnchorClick = window.HTMLAnchorElement.prototype.click;
-    window.HTMLAnchorElement.prototype.click = function () {
-      const href = this.href || this.getAttribute('href') || '';
-      const parsedHref = parseUrlSafe(href);
-      const isHttpExternal = !!(
-        parsedHref &&
-        (parsedHref.protocol === 'http:' || parsedHref.protocol === 'https:') &&
-        !isSameSiteUrl(href)
-      );
+  const nativeOpen = window.open;
+  const guardedOpen = function (url) {
+    if (!isHentaiZPortal) {
+      return null;
+    }
+    if (isBlockedPopupUrl(url)) {
+      return null;
+    }
+    return nativeOpen.apply(window, arguments);
+  };
+
+  if (!isHentaiZPortal) {
+    if (!defineSafe(window, 'open', {
+      get: () => guardedOpen,
+      set: () => { },
+      configurable: false
+    })) {
+      try { window.open = guardedOpen; } catch (e) { }
+    }
+
+    const noopNull = () => null;
+    defineSafe(window, 'onclopen', {
+      get: () => noopNull,
+      set: () => { },
+      configurable: false
+    });
+
+    injectStyle('antigravity-core-clean', `
+      [data-cl-overlay] {
+        display: none !important;
+        visibility: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        z-index: -9999 !important;
+      }
+    `);
+  } else {
+    try { window.open = guardedOpen; } catch (e) { }
+  }
+
+  const PATCHED_WIN_SYM = Symbol.for('antigravity.omega.winPatched');
+
+  const patchAnchorClickProto = (anchorProto) => {
+    if (!anchorProto || typeof anchorProto.click !== 'function' || anchorProto.click.__agGuarded) return;
+    const origAnchorClick = anchorProto.click;
+    const guardedClick = function () {
+      const href = this.href || (typeof this.getAttribute === 'function' ? this.getAttribute('href') : '') || '';
+      const targetAttr = (this.target || (typeof this.getAttribute === 'function' ? this.getAttribute('target') : '') || '').toLowerCase();
+      const isHttpExternal = isHttpExternalUrl(href);
       const isHiddenPopAnchor = isPhimSexHay && /^bb\d+$/i.test(this.id || '');
       const hasDownloadAttr = typeof this.hasAttribute === 'function' && this.hasAttribute('download');
+      const isNavigableHref = !!href && !/^(?:#|javascript:)/i.test(href);
 
       if (
         isAdScript(href) ||
         isHiddenPopAnchor ||
-        (!hasDownloadAttr && !this.isConnected && isHttpExternal && this.target === '_blank') ||
-        (!hasDownloadAttr && isStrictStreamingSite && isHttpExternal)
+        (!isHentaiZPortal && !hasDownloadAttr && (
+          isHttpExternal ||
+          targetAttr === '_blank' ||
+          (isNavigableHref && isBlockedPopupUrl(href))
+        )) ||
+        (!hasDownloadAttr && !this.isConnected && isHttpExternal && targetAttr === '_blank')
       ) {
         return;
       }
       return origAnchorClick.apply(this, arguments);
     };
+    guardedClick.__agGuarded = true;
+    try { anchorProto.click = guardedClick; } catch (e) { }
+  };
+
+  const patchFormSubmitProto = (formProto) => {
+    if (!formProto) return;
+    const shouldBlockForm = (form) => {
+      if (isHentaiZPortal || !form) return false;
+      const action = (typeof form.getAttribute === 'function' ? form.getAttribute('action') : '') || form.action || '';
+      const targetAttr = (form.target || (typeof form.getAttribute === 'function' ? form.getAttribute('target') : '') || '').toLowerCase();
+      const isExt = isHttpExternalUrl(action);
+      if (isAdScript(action)) return true;
+      if (targetAttr === '_blank' && (isExt || !form.isConnected || !action || isBlockedPopupUrl(action))) {
+        return true;
+      }
+      if (!form.isConnected && isExt) return true;
+      return false;
+    };
+
+    if (typeof formProto.submit === 'function' && !formProto.submit.__agGuarded) {
+      const origSubmit = formProto.submit;
+      const guardedSubmit = function () {
+        if (shouldBlockForm(this)) return;
+        return origSubmit.apply(this, arguments);
+      };
+      guardedSubmit.__agGuarded = true;
+      try { formProto.submit = guardedSubmit; } catch (e) { }
+    }
+
+    if (typeof formProto.requestSubmit === 'function' && !formProto.requestSubmit.__agGuarded) {
+      const origRequestSubmit = formProto.requestSubmit;
+      const guardedRequestSubmit = function () {
+        if (shouldBlockForm(this)) return;
+        return origRequestSubmit.apply(this, arguments);
+      };
+      guardedRequestSubmit.__agGuarded = true;
+      try { formProto.requestSubmit = guardedRequestSubmit; } catch (e) { }
+    }
+  };
+
+  const patchIframeWindow = (cw) => {
+    if (!cw || isHentaiZPortal) return;
+    try {
+      if (cw[PATCHED_WIN_SYM]) return;
+      cw[PATCHED_WIN_SYM] = true;
+      const noopOpen = () => null;
+      if (!defineSafe(cw, 'open', {
+        get: () => noopOpen,
+        set: () => { },
+        configurable: false
+      })) {
+        try { cw.open = noopOpen; } catch (e) { }
+      }
+      defineSafe(cw, 'onclopen', {
+        get: () => noopOpen,
+        set: () => { },
+        configurable: false
+      });
+      if (cw.HTMLAnchorElement && cw.HTMLAnchorElement.prototype) {
+        patchAnchorClickProto(cw.HTMLAnchorElement.prototype);
+      }
+      if (cw.HTMLFormElement && cw.HTMLFormElement.prototype) {
+        patchFormSubmitProto(cw.HTMLFormElement.prototype);
+      }
+    } catch (e) { }
+  };
+
+  if (window.HTMLAnchorElement && window.HTMLAnchorElement.prototype) {
+    patchAnchorClickProto(window.HTMLAnchorElement.prototype);
   }
+
+  if (window.HTMLFormElement && window.HTMLFormElement.prototype) {
+    patchFormSubmitProto(window.HTMLFormElement.prototype);
+  }
+
+  if (!isHentaiZPortal && window.HTMLIFrameElement && window.HTMLIFrameElement.prototype) {
+    const nativeCwDesc = Object.getOwnPropertyDescriptor(window.HTMLIFrameElement.prototype, 'contentWindow');
+    if (nativeCwDesc && typeof nativeCwDesc.get === 'function') {
+      defineSafe(window.HTMLIFrameElement.prototype, 'contentWindow', {
+        get: function () {
+          const cw = nativeCwDesc.get.call(this);
+          if (cw) patchIframeWindow(cw);
+          return cw;
+        },
+        configurable: true,
+        enumerable: nativeCwDesc.enumerable !== false
+      });
+    }
+
+    const nativeCdDesc = Object.getOwnPropertyDescriptor(window.HTMLIFrameElement.prototype, 'contentDocument');
+    if (nativeCdDesc && typeof nativeCdDesc.get === 'function') {
+      defineSafe(window.HTMLIFrameElement.prototype, 'contentDocument', {
+        get: function () {
+          const cd = nativeCdDesc.get.call(this);
+          if (cd && cd.defaultView) patchIframeWindow(cd.defaultView);
+          return cd;
+        },
+        configurable: true,
+        enumerable: nativeCdDesc.enumerable !== false
+      });
+    }
+  }
+
+  const isHijackOverlayAnchor = (anchor) => {
+    try {
+      const cs = window.getComputedStyle(anchor);
+      if (cs && cs.opacity === '0') return true;
+      if (cs && (cs.position === 'fixed' || cs.position === 'absolute')) {
+        const rect = anchor.getBoundingClientRect();
+        const vw = window.innerWidth || 0;
+        const vh = window.innerHeight || 0;
+        if (
+          vw > 0 && vh > 0 &&
+          rect.width >= vw * 0.65 &&
+          rect.height >= vh * 0.45 &&
+          !(anchor.textContent || '').trim() &&
+          !anchor.querySelector('img, video, canvas, svg')
+        ) {
+          return true;
+        }
+      }
+    } catch (e) { }
+    return false;
+  };
 
   window.addEventListener('click', (e) => {
     const target = e.target;
@@ -880,7 +1111,50 @@
       return;
     }
     const hasDownloadAttr = typeof anchor.hasAttribute === 'function' && anchor.hasAttribute('download');
-    if (e.isTrusted === false && !hasDownloadAttr && isBlockedPopupUrl(href)) {
+    const isHttpExternal = isHttpExternalUrl(href);
+    const targetAttr = (anchor.target || anchor.getAttribute('target') || '').toLowerCase();
+    const isNavigableHref = !/^(?:#|javascript:)/i.test(href);
+
+    if (
+      e.isTrusted === false &&
+      !hasDownloadAttr &&
+      (
+        (!isHentaiZPortal && (
+          isHttpExternal ||
+          targetAttr === '_blank' ||
+          (isNavigableHref && isBlockedPopupUrl(href))
+        )) ||
+        (isHentaiZPortal && isBlockedPopupUrl(href))
+      )
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+
+    if (!isHentaiZPortal && !hasDownloadAttr && isHttpExternal && isHijackOverlayAnchor(anchor)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      try { anchor.remove(); } catch (err) { }
+    }
+  }, true);
+
+  window.addEventListener('submit', (e) => {
+    if (isHentaiZPortal) return;
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    const action = (typeof form.getAttribute === 'function' ? form.getAttribute('action') : '') || form.action || '';
+    const targetAttr = (form.target || (typeof form.getAttribute === 'function' ? form.getAttribute('target') : '') || '').toLowerCase();
+    if (isAdScript(action)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (
+      e.isTrusted === false &&
+      targetAttr === '_blank' &&
+      (isHttpExternalUrl(action) || !action || !form.isConnected || isBlockedPopupUrl(action))
+    ) {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
@@ -976,7 +1250,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.3',
+    version: '8.4',
     active: true,
     halted: false,
     env: {

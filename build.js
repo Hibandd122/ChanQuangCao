@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = __dirname;
-const VERSION = '8.3';
+const VERSION = '8.4';
 const REPO = 'Hibandd122/ChanQuangCao';
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/main`;
 
@@ -58,6 +58,8 @@ const TARGET_RULES = [
   '// @match        *://phimsexhay.ink/*',
   '// @match        *://*.phimsexmoi.love/*',
   '// @match        *://phimsexmoi.love/*',
+  '// @match        *://*.phimsexviet35.com/*',
+  '// @match        *://phimsexviet35.com/*',
   '// @match        *://*.xnhau.sale/*',
   '// @match        *://xnhau.sale/*',
   '// @match        *://*.xnhau.nz/*',
@@ -78,6 +80,8 @@ const TARGET_RULES = [
   '// @include      *://*.phimsexhay*.*/*',
   '// @include      *://phimsexmoi*.*/*',
   '// @include      *://*.phimsexmoi*.*/*',
+  '// @include      *://phimsexviet*.*/*',
+  '// @include      *://*.phimsexviet*.*/*',
   '// @include      *://xnhau*.*/*',
   '// @include      *://*.xnhau*.*/*'
 ];
@@ -101,7 +105,7 @@ function renderHeader({ name, downloadPath, requires = [] }) {
     `// @name         ${name}`,
     `// @namespace    https://github.com/${REPO}`,
     `// @version      ${VERSION}`,
-    '// @description  Modular Universal Engine v8.3: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.',
+    '// @description  Modular Universal Engine v8.4: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.',
     '// @author       [T]ris',
     `// @homepageURL  https://github.com/${REPO}`,
     `// @supportURL   https://github.com/${REPO}/issues`,

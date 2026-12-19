@@ -384,11 +384,36 @@
   const hookKvsGlobalConfig = (propName) => {
     let _val = scrubKvsConfig(window[propName]);
     defineSafe(window, propName, {
-      configurable: true,
+      configurable: false,
       enumerable: true,
       get: () => _val,
       set: (val) => {
         _val = scrubKvsConfig(val);
+      }
+    });
+  };
+
+  const wrapKvsPlayerRegistry = (obj) => {
+    if (!obj || typeof obj !== 'object' || obj.__agProxy) return obj;
+    try {
+      Object.keys(obj).forEach(k => {
+        const entry = obj[k];
+        if (entry && typeof entry === 'object' && entry.conf && typeof entry.conf === 'object') {
+          scrubKvsConfig(entry.conf);
+        }
+      });
+    } catch (e) { }
+    if (typeof Proxy !== 'function') return obj;
+    return new Proxy(obj, {
+      get(target, prop, receiver) {
+        if (prop === '__agProxy') return true;
+        return Reflect.get(target, prop, receiver);
+      },
+      set(target, prop, val, receiver) {
+        if (val && typeof val === 'object' && val.conf && typeof val.conf === 'object') {
+          scrubKvsConfig(val.conf);
+        }
+        return Reflect.set(target, prop, val, receiver);
       }
     });
   };
@@ -417,14 +442,48 @@
     } catch (e) { }
   };
 
+  const isRelatedOverlayVisible = () => {
+    try {
+      const rel = document.querySelector('.kt-api-related-container');
+      if (rel && rel.offsetWidth > 0) return true;
+    } catch (e) { }
+    return false;
+  };
+
   const dismissKvsPlayerAdOverlay = () => {
     const player = document.querySelector('.kt-player');
     if (!player || (!player.classList.contains('is-ad-visible') && !player.classList.contains('xnp-cover'))) return;
+    if (isRelatedOverlayVisible()) return;
+
+    let handledViaApi = false;
+    try {
+      const reg = window.kvsplayer;
+      if (reg && typeof reg === 'object') {
+        const players = Object.values(reg);
+        for (let i = 0; i < players.length; i++) {
+          const k = players[i];
+          if (!k || typeof k !== 'object') continue;
+          if (k.conf && typeof k.conf === 'object') {
+            scrubKvsConfig(k.conf);
+          }
+          if (typeof k.handle === 'function') {
+            try {
+              k.handle('ktPostpauseRollFinished');
+              handledViaApi = true;
+            } catch (e) { }
+          }
+        }
+      }
+    } catch (e) { }
+
+    if (handledViaApi) return;
+
     const frames = player.querySelectorAll('iframe[src*="/player/html.php"]');
     frames.forEach(fr => {
       try {
         const doc = fr.contentDocument;
-        const btn = doc && doc.querySelector('.kt-api-btn-start, .kt-api-btn-skip, .fxPaneClose, .close-btn');
+        if (!doc || doc.readyState !== 'complete') return;
+        const btn = doc.querySelector('.kt-api-btn-skip, .fxPaneClose');
         if (btn) {
           try { btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } catch (e) { }
           try { btn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); } catch (e) { }
@@ -449,7 +508,7 @@
       }
 
       injectStyle('antigravity-kvs-frame-clean', `
-        .fxPaneBody, [data-cl-spot], div[id^="cl-"], iframe {
+        [data-cl-spot], div[id^="cl-"], iframe[src*="magsrv"], iframe[src*="coosync"], iframe[src*="divisiondrearilyunfiled"], iframe[src*="lethargyplatingsatin"] {
           display: none !important;
           visibility: hidden !important;
           pointer-events: none !important;
@@ -474,24 +533,43 @@
       const isParentAdOverlayOpen = (pl) =>
         !!(pl && (pl.classList.contains('is-ad-visible') || pl.classList.contains('xnp-cover')));
 
-      const isOverlayActive = () => {
-        const pane = document.getElementById('fxStartPane') || document.querySelector('.fxPane');
-        if (pane && pane.style.display === 'none') return false;
-        const pl = getParentPlayer();
-        if (pl && !isParentAdOverlayOpen(pl)) return false;
-        const btn = document.querySelector('.kt-api-btn-start, .kt-api-btn-skip, .fxPaneClose, .close-btn');
-        if (!btn) return false;
+      const dismissViaParentApi = () => {
         try {
-          const r = btn.getBoundingClientRect();
-          if (r && r.width === 0 && r.height === 0 && !pl) return false;
-        } catch (e) { }
-        return true;
+          const parentWin = window.parent;
+          if (!parentWin || parentWin === window) return false;
+          const rel = parentWin.document && parentWin.document.querySelector('.kt-api-related-container');
+          if (rel && rel.offsetWidth > 0) return true;
+          const reg = parentWin.kvsplayer;
+          if (!reg || typeof reg !== 'object') return false;
+          const pl = getParentPlayer();
+          const targetId = pl && pl.id ? pl.id : '';
+          const list = targetId && reg[targetId] ? [reg[targetId]] : Object.values(reg);
+          let called = false;
+          for (let i = 0; i < list.length; i++) {
+            const k = list[i];
+            if (!k || typeof k !== 'object') continue;
+            if (k.conf && typeof k.conf === 'object') scrubKvsConfig(k.conf);
+            if (typeof k.handle === 'function') {
+              k.handle('ktPostpauseRollFinished');
+              called = true;
+            }
+          }
+          return called;
+        } catch (e) {
+          return false;
+        }
       };
 
+      let fallbackClicked = false;
       const autoClosePane = () => {
-        if (!isOverlayActive()) return false;
-        const btn = document.querySelector('.kt-api-btn-start, .kt-api-btn-skip, .fxPaneClose, .close-btn');
+        const pl = getParentPlayer();
+        if (pl && !isParentAdOverlayOpen(pl)) return false;
+        if (dismissViaParentApi()) return true;
+        if (document.readyState !== 'complete') return false;
+        if (fallbackClicked && !isPauseFrame) return false;
+        const btn = document.querySelector('.kt-api-btn-skip, .fxPaneClose');
         if (!btn) return false;
+        fallbackClicked = true;
         try {
           btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
         } catch (e) { }
@@ -502,27 +580,19 @@
         return true;
       };
 
-      const startCloseLoop = (initialDismissed = false) => {
-        let tries = 0;
-        let dismissed = !!initialDismissed;
-        const timer = setInterval(() => {
-          tries++;
-          if (!isOverlayActive()) {
-            if ((!isPauseFrame && dismissed) || tries >= 40) clearInterval(timer);
-            return;
-          }
-          if (autoClosePane()) dismissed = true;
-          if (tries >= 40) clearInterval(timer);
-        }, 150);
+      onReady(() => {
+        purgeUniversalAdNode(document.documentElement);
+      });
 
+      const onFrameLoaded = () => {
+        autoClosePane();
+        setTimeout(autoClosePane, 60);
         if (isPauseFrame && typeof MutationObserver === 'function') {
           try {
             const pl = getParentPlayer();
             if (pl) {
               new MutationObserver(() => {
                 if (isParentAdOverlayOpen(pl)) {
-                  const pane = document.getElementById('fxStartPane') || document.querySelector('.fxPane');
-                  if (pane && pane.style.display === 'none') pane.style.display = '';
                   autoClosePane();
                 }
               }).observe(pl, { attributes: true, attributeFilter: ['class'] });
@@ -531,11 +601,11 @@
         }
       };
 
-      onReady(() => {
-        purgeUniversalAdNode(document.documentElement);
-        startCloseLoop(autoClosePane());
-      });
-      window.addEventListener('load', autoClosePane);
+      if (document.readyState === 'complete') {
+        onFrameLoaded();
+      } else {
+        window.addEventListener('load', onFrameLoaded, { once: true });
+      }
 
       return {
         isPlayerHtmlFrame: true,
@@ -547,12 +617,32 @@
 
     configGlobals.forEach(hookKvsGlobalConfig);
 
+    let _kvsPlayerReg = window.kvsplayer ? wrapKvsPlayerRegistry(window.kvsplayer) : undefined;
+    defineSafe(window, 'kvsplayer', {
+      configurable: true,
+      enumerable: true,
+      get: () => _kvsPlayerReg,
+      set: (val) => {
+        _kvsPlayerReg = wrapKvsPlayerRegistry(val);
+      }
+    });
+
     const wrapAll = () => {
       playerFns.forEach(wrapKvsPlayerFn);
     };
 
     const scrubAll = () => {
       configGlobals.forEach(g => scrubKvsConfig(window[g]));
+      try {
+        const reg = window.kvsplayer;
+        if (reg && typeof reg === 'object') {
+          Object.values(reg).forEach(k => {
+            if (k && typeof k === 'object' && k.conf && typeof k.conf === 'object') {
+              scrubKvsConfig(k.conf);
+            }
+          });
+        }
+      } catch (e) { }
     };
 
     const prevHandler = AG.hooks.onPlayerScriptCreated;
@@ -641,6 +731,7 @@
       } catch (e) { }
 
       defineNoopFn('ol');
+      defineNoopFn('oc');
       defineConst('otherpopmax', 0);
     }
 

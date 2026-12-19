@@ -722,7 +722,8 @@
       'iframe[src*="tsyndicate"]',
       'iframe[src*="trafficstars"]',
       'iframe[src*="a-ads.com"]',
-      'iframe[src*="trafficjunky"]'
+      'iframe[src*="trafficjunky"]',
+      'iframe[src*="go2cloud.org"]'
     ];
 
     injectStyle('antigravity-r34-clean', `

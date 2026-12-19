@@ -232,7 +232,10 @@
         if (src.includes('/player/html.php')) {
           if (!node.dataset.agBound) {
             node.dataset.agBound = '1';
-            node.addEventListener('load', kvsEngine.dismissOverlay, { once: true });
+            node.addEventListener('load', () => {
+              kvsEngine.dismissOverlay();
+              setTimeout(kvsEngine.dismissOverlay, 60);
+            }, { once: true });
           }
           return;
         }
@@ -285,6 +288,7 @@
       'div[id*="cl-spot"]',
       'ins[data-zoneid]',
       'iframe[src*="magsrv.com"]',
+      'iframe[src*="coosync.com"]',
       'iframe[src*="divisiondrearilyunfiled"]',
       'iframe[src*="lethargyplatingsatin"]',
       'a[href*="88833vip3.com"]',

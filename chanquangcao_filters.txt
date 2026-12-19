@@ -1,6 +1,6 @@
 ! Title: Ultimate Mobile AdBlock & Tracker Filters (OMEGA)
-! Description: Chặn toàn bộ quảng cáo 3s, 5s preroll, TVC, VAST, TrafficJunky, Popunder, Adsterra, Clickadu, JuicyAds, ExoClick, TrafficStars, PopAds/PopCash, PropellerAds/Monetag, HilltopAds & AdSpyglass cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau
-! Version: 8.3
+! Description: Chặn toàn bộ quảng cáo 3s, 5s preroll, TVC, VAST, TrafficJunky, Popunder, Adsterra, Clickadu, JuicyAds, ExoClick, TrafficStars, PopAds/PopCash, PropellerAds/Monetag, HilltopAds & AdSpyglass cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau
+! Version: 8.4
 ! Homepage: https://github.com/Hibandd122/ChanQuangCao
 
 ! ----------------------------------------------------
@@ -67,8 +67,12 @@
 ||portalfluently.com^
 ||static.nresystems.com^
 ||guidepaparazzisurface.com^
+||cdn.show-creative1.com^
+||cdn.show-sb.com^
 
-! Rule34Video Rotated Ad/Promo Domains
+! Rule34 / Rule34Video Rotated Ad/Promo Domains
+||endowmentoverhangutmost.com^
+||crakrevenue.go2cloud.org^
 ||dreamserve.dev^
 ||sadbaguette.com^
 ||trialhd.com^
@@ -103,6 +107,10 @@
 ||shortlink.linkroyal.workers.dev^
 ||th3plus.pages.dev^
 ||vapshortlink.com^
+||coosync.com^
+||onmgaqjtedci.in^
+||bucklechemistdensity.com^
+||displayendpointstarring.com^
 
 ! Full-Page Link-Shortener Scripts & Site-Specific Ad Scripts
 ||ouo.io/js/full-page-script.js^
@@ -129,15 +137,19 @@
 ||pornhub.net/_xa/ads_batch^
 
 ! Rotation-Resilient Adsterra / Clickadu Domain-Scoped Regex Rules
-/^https?:\/\/[^\/]+\/(?:1|3|14)\/[0-9a-f]{32}(?:$|\?)/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|rule34video.com|phimsexhay.*|phimsexmoi.*|cosplaytele.*|cossora.*
-/^https?:\/\/[^\/]+\/(?:bn|on)\.js(?:$|\?)/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|rule34video.com|phimsexhay.*|phimsexmoi.*|cosplaytele.*|cossora.*|rule34.xxx
-/^https?:\/\/[^\/]+\/lv\/esnk\//$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|rule34video.com|phimsexhay.*|phimsexmoi.*|cosplaytele.*|cossora.*|rule34.xxx
-/^https?:\/\/[^\/]+\/[0-9a-f]{32}\/invoke\.js(?:$|\?)/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|rule34video.com|phimsexhay.*|phimsexmoi.*|cosplaytele.*|cossora.*|rule34.xxx
-/^https?:\/\/[^\/]+\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js(?:$|\?)/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|rule34video.com|phimsexhay.*|phimsexmoi.*|cosplaytele.*|cossora.*|rule34.xxx
+/^https?:\/\/[^\/]+\/(?:1|3|14)\/[0-9a-f]{32}(?:$|\?)/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|xnhauvn.*|rule34video.com|phimsexhay.*|phimsexmoi.*|phimsexviet35.com|cosplaytele.*|cossora.*
+/^https?:\/\/[^\/]+\/(?:bn|on)\.js(?:$|\?)/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|xnhauvn.*|rule34video.com|phimsexhay.*|phimsexmoi.*|phimsexviet35.com|cosplaytele.*|cossora.*|rule34.xxx
+/^https?:\/\/[^\/]+\/lv\/esnk\//$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|xnhauvn.*|rule34video.com|phimsexhay.*|phimsexmoi.*|phimsexviet35.com|cosplaytele.*|cossora.*|rule34.xxx
+/^https?:\/\/[^\/]+\/t\/\d+\/fret\//$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|xnhauvn.*|rule34video.com|phimsexhay.*|phimsexmoi.*|phimsexviet35.com|cosplaytele.*|cossora.*|rule34.xxx
+/^https?:\/\/[^\/]+\/get\/\d+\?.*zoneid=/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|xnhauvn.*|rule34video.com|phimsexhay.*|phimsexmoi.*|phimsexviet35.com|cosplaytele.*|cossora.*|rule34.xxx
+/^https?:\/\/[^\/]+\/[0-9a-f]{32}\/invoke\.js(?:$|\?)/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|xnhauvn.*|rule34video.com|phimsexhay.*|phimsexmoi.*|phimsexviet35.com|cosplaytele.*|cossora.*|rule34.xxx
+/^https?:\/\/[^\/]+\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}\.js(?:$|\?)/$script,third-party,domain=hentaiz.*|hentaiz2.*|hentaivs.*|xnhau.*|xnhauvn.*|rule34video.com|phimsexhay.*|phimsexmoi.*|phimsexviet35.com|cosplaytele.*|cossora.*|rule34.xxx
 
 ! ----------------------------------------------------
 ! 2. CHẶN PHẦN TỬ BẰNG CSS ELEMENT HIDING (COSMETIC FILTERS)
 ! ----------------------------------------------------
+! Universal Clickadu Smart Overlay Shield (Scoped to Target Domains)
+pornhub.com,pornhubpremium.com,pornhub.org,pornhub.net,cosplaytele.*,cossora.*,hentaiz.*,hentaiz2.*,hentaivs.*,rule34.xxx,rule34video.com,phimsexhay.*,phimsexmoi.*,phimsexviet35.com,xnhau.*,xnhauvn.*##[data-cl-overlay]
 ! Pornhub & PornhubPremium Filters
 pornhub.com,pornhubpremium.com,pornhub.org,pornhub.net##ins.adsbytrafficjunky
 pornhub.com,pornhubpremium.com,pornhub.org,pornhub.net##.watchpageAd
@@ -214,8 +226,9 @@ rule34.xxx##ins[data-zoneid]
 rule34.xxx##ins[data-width][data-height]
 rule34.xxx##[id^="ts_ad_"]
 rule34.xxx##[data-cl-spot]
-rule34.xxx##.horizontalFlexWithMargins:not(:has(.thumb, #image, video, .content, iframe[src*="challenges.cloudflare.com"])):has(ins, [id^="ts_ad_"], [data-cl-spot], iframe[src*="jads"], iframe[src*="juicyads"], iframe[src*="exoclick"], iframe[src*="exosrv"], iframe[src*="pemsrv"], iframe[src*="magsrv"], iframe[src*="realsrv"], iframe[src*="exdynsrv"], iframe[src*="tsyndicate"], iframe[src*="trafficstars"], iframe[src*="a-ads"])
-rule34.xxx##.horizontalFlex:not(:has(.thumb, #image, video, .content, iframe[src*="challenges.cloudflare.com"])):has(ins, [id^="ts_ad_"], [data-cl-spot], iframe[src*="jads"], iframe[src*="juicyads"], iframe[src*="exoclick"], iframe[src*="exosrv"], iframe[src*="pemsrv"], iframe[src*="magsrv"], iframe[src*="realsrv"], iframe[src*="exdynsrv"], iframe[src*="tsyndicate"], iframe[src*="trafficstars"], iframe[src*="a-ads"])
+rule34.xxx##iframe[src*="go2cloud.org"]
+rule34.xxx##.horizontalFlexWithMargins:not(:has(.thumb, #image, video, .content, iframe[src*="challenges.cloudflare.com"])):has(ins, [id^="ts_ad_"], [data-cl-spot], iframe[src*="jads"], iframe[src*="juicyads"], iframe[src*="exoclick"], iframe[src*="exosrv"], iframe[src*="pemsrv"], iframe[src*="magsrv"], iframe[src*="realsrv"], iframe[src*="exdynsrv"], iframe[src*="tsyndicate"], iframe[src*="trafficstars"], iframe[src*="a-ads"], iframe[src*="go2cloud.org"])
+rule34.xxx##.horizontalFlex:not(:has(.thumb, #image, video, .content, iframe[src*="challenges.cloudflare.com"])):has(ins, [id^="ts_ad_"], [data-cl-spot], iframe[src*="jads"], iframe[src*="juicyads"], iframe[src*="exoclick"], iframe[src*="exosrv"], iframe[src*="pemsrv"], iframe[src*="magsrv"], iframe[src*="realsrv"], iframe[src*="exdynsrv"], iframe[src*="tsyndicate"], iframe[src*="trafficstars"], iframe[src*="a-ads"], iframe[src*="go2cloud.org"])
 
 ! Rule34Video Filters
 rule34video.com###r34c
@@ -238,40 +251,39 @@ rule34video.com##iframe[src*="trialhd.com"]
 rule34video.com##a[href*="smartfloralab.com"]
 rule34video.com##a[href*="ku34bh9la09.com"]
 
-! PhimSexHay & PhimSexMoi Filters
-phimsexhay.*,phimsexmoi.*###xxbmPopup
-phimsexhay.*,phimsexmoi.*##.xxbm-popup-overlay
-phimsexhay.*,phimsexmoi.*###xxCatfishMobile
-phimsexhay.*,phimsexmoi.*###xxCatfishPc
-phimsexhay.*,phimsexmoi.*##.xx-catfish
-phimsexhay.*,phimsexmoi.*##.xx-catfish-wrap
-phimsexhay.*,phimsexmoi.*##.catfish-item
-phimsexhay.*,phimsexmoi.*##.xxbm-banner
-phimsexhay.*,phimsexmoi.*##.xxbm-item
-phimsexhay.*,phimsexmoi.*##.widget_xx_banner_image_link
-phimsexhay.*,phimsexmoi.*##[id^="xx_banner_image_link"]
-phimsexhay.*,phimsexmoi.*##.banner-under-menu
-phimsexhay.*,phimsexmoi.*##.under-menu-item
-phimsexhay.*,phimsexmoi.*##.banner-top-video
-phimsexhay.*,phimsexmoi.*##.banner-bottom-video
-phimsexhay.*,phimsexmoi.*##.banner-video
-phimsexhay.*,phimsexmoi.*##.banner-video-wrap
-phimsexhay.*,phimsexmoi.*##.xx-tvc-overlay
-phimsexhay.*,phimsexmoi.*###tvc-wrapper
-phimsexhay.*,phimsexmoi.*##a[id^="bb"][target="_blank"]
-phimsexhay.*,phimsexmoi.*##a[href*="154.82.109.140"]
-phimsexhay.*,phimsexmoi.*##a[href*="shortlink.linkroyal.workers.dev"]
-phimsexhay.*,phimsexmoi.*##a[href*="mssues.cc"]
-phimsexhay.*,phimsexmoi.*##a[href*="thlink.cc"]
-phimsexhay.*,phimsexmoi.*##a[href*="thlink.pages.dev"]
-phimsexhay.*,phimsexmoi.*##a[href*="bl68gb.com"]
-phimsexhay.*,phimsexmoi.*##a[href*="blau88tf.com"]
-phimsexhay.*,phimsexmoi.*##a[href*="ok999.me"]
-phimsexhay.*,phimsexmoi.*##a[href*="bit.ly/"]
+! PhimSexHay, PhimSexMoi & PhimSexViet Filters
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com###xxbmPopup
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.xxbm-popup-overlay
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com###xxCatfishMobile
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com###xxCatfishPc
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.xx-catfish
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.xx-catfish-wrap
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.catfish-item
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.xxbm-banner
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.xxbm-item
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.widget_xx_banner_image_link
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##[id^="xx_banner_image_link"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.banner-under-menu
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.under-menu-item
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.banner-top-video
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.banner-bottom-video
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.banner-video
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.banner-video-wrap
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##.xx-tvc-overlay
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com###tvc-wrapper
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[id^="bb"][target="_blank"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="154.82.109.140"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="shortlink.linkroyal.workers.dev"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="mssues.cc"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="thlink.cc"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="thlink.pages.dev"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="bl68gb.com"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="blau88tf.com"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="ok999.me"]
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com##a[href*="bit.ly/"]
 
 ! XNhau Filters
 xnhau.*,xnhauvn.*##:not(#_iframe_content) > div.spot
-xnhau.*,xnhauvn.*##.fxPaneBody
 xnhau.*,xnhauvn.*##.sponsor
 xnhau.*,xnhauvn.*###fxBotGuest
 xnhau.*,xnhauvn.*##.fxSlot
@@ -287,6 +299,7 @@ xnhau.*,xnhauvn.*##[data-cl-spot]
 xnhau.*,xnhauvn.*##div[id^="cl-"]
 xnhau.*,xnhauvn.*##div[id*="cl-spot"]
 xnhau.*,xnhauvn.*##ins[data-zoneid]
+xnhau.*,xnhauvn.*##iframe[src*="coosync.com"]
 xnhau.*,xnhauvn.*##a[href*="88833vip3.com"]
 xnhau.*,xnhauvn.*##a[href*="shortlink.linkroyal.workers.dev"]
 xnhau.*,xnhauvn.*##a[href*="th3plus.pages.dev"]
@@ -322,9 +335,10 @@ rule34.xxx,rule34video.com#%#//scriptlet('set-constant', 'TSOutstreamVideo', 'no
 rule34.xxx,rule34video.com#%#//scriptlet('prevent-window-open')
 rule34video.com#%#//scriptlet('set-constant', 'fhxkudmv', 'noopFunc')
 
-phimsexhay.*,phimsexmoi.*#%#//scriptlet('set-constant', 'otherpopmax', '0')
-phimsexhay.*,phimsexmoi.*#%#//scriptlet('set-constant', 'ol', 'noopFunc')
-phimsexhay.*,phimsexmoi.*#%#//scriptlet('prevent-window-open')
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com#%#//scriptlet('set-constant', 'otherpopmax', '0')
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com#%#//scriptlet('set-constant', 'ol', 'noopFunc')
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com#%#//scriptlet('set-constant', 'oc', 'noopFunc')
+phimsexhay.*,phimsexmoi.*,phimsexviet35.com#%#//scriptlet('prevent-window-open')
 
 xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'ppc', '1')
 xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'snvbchm', 'noopFunc')
