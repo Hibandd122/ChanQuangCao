@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Ultimate Mobile AdBlocker & Pro Experience (OMEGA - Standalone Bundle)
 // @namespace    https://github.com/Hibandd122/ChanQuangCao
-// @version      8.4
-// @description  Modular Universal Engine v8.4: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.
+// @version      8.5.0
+// @description  Modular Universal Engine v8.5.0: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.
 // @author       [T]ris
 // @homepageURL  https://github.com/Hibandd122/ChanQuangCao
 // @supportURL   https://github.com/Hibandd122/ChanQuangCao/issues
-// @downloadURL  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/chanquangcao.bundle.user.js
-// @updateURL    https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/chanquangcao.bundle.user.js
+// @downloadURL  https://cdn.jsdelivr.net/gh/Hibandd122/ChanQuangCao@main/dist/chanquangcao.bundle.user.js
+// @updateURL    https://cdn.jsdelivr.net/gh/Hibandd122/ChanQuangCao@main/dist/chanquangcao.bundle.meta.js
 // @match        *://*.pornhub.com/*
 // @match        *://pornhub.com/*
 // @match        *://*.pornhubpremium.com/*
@@ -1326,7 +1326,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.4',
+    version: '8.5.0',
     active: true,
     halted: false,
     env: {

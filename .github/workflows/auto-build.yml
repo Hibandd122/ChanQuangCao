@@ -1,0 +1,69 @@
+name: Auto Build & Purge jsDelivr CDN
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Rebuild userscripts and auto-bump patch if modules changed
+        if: "!contains(github.event.head_commit.message, '[skip ci]')"
+        run: |
+          CHANGED="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)"
+          if echo "$CHANGED" | grep -qE '^(modules/|chanquangcao_filters\.txt)' && ! echo "$CHANGED" | grep -q '^package\.json$'; then
+            node build.js --bump-patch
+          else
+            node build.js
+          fi
+          node build.js --check
+          node --check chanquangcao.user.js
+          node --check dist/chanquangcao.bundle.user.js
+          for f in modules/*.js; do node --check "$f"; done
+
+      - name: Commit rebuilt files if changed
+        if: "!contains(github.event.head_commit.message, '[skip ci]')"
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json chanquangcao.meta.js chanquangcao.user.js dist/chanquangcao.bundle.meta.js dist/chanquangcao.bundle.user.js chanquangcao_filters.txt
+            VERSION="$(node -p "require('./package.json').version")"
+            git commit -m "chore(release): auto-build v${VERSION} [skip ci]"
+            git push
+          fi
+
+      - name: Purge jsDelivr CDN cache
+        run: |
+          FILES=(
+            "chanquangcao.meta.js"
+            "chanquangcao.user.js"
+            "dist/chanquangcao.bundle.meta.js"
+            "dist/chanquangcao.bundle.user.js"
+            "chanquangcao_filters.txt"
+            "modules/core.js"
+            "modules/engines.js"
+            "modules/sites-global.js"
+            "modules/sites-vn.js"
+          )
+          for f in "${FILES[@]}"; do
+            echo "Purging jsDelivr: $f"
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/${f}" || true
+            echo ""
+          done

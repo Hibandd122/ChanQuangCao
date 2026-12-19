@@ -6,9 +6,10 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = __dirname;
-const VERSION = '8.4';
+const PKG_FILE = path.join(ROOT, 'package.json');
+const FILTERS_FILE = path.join(ROOT, 'chanquangcao_filters.txt');
 const REPO = 'Hibandd122/ChanQuangCao';
-const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/main`;
+const CDN_BASE = `https://cdn.jsdelivr.net/gh/${REPO}@main`;
 
 const MODULES = [
   'modules/core.js',
@@ -18,8 +19,10 @@ const MODULES = [
 ];
 
 const MAIN_FILE = path.join(ROOT, 'chanquangcao.user.js');
+const MAIN_META_FILE = path.join(ROOT, 'chanquangcao.meta.js');
 const BUNDLE_DIR = path.join(ROOT, 'dist');
 const BUNDLE_FILE = path.join(BUNDLE_DIR, 'chanquangcao.bundle.user.js');
+const BUNDLE_META_FILE = path.join(BUNDLE_DIR, 'chanquangcao.bundle.meta.js');
 
 const TARGET_RULES = [
   '// @match        *://*.pornhub.com/*',
@@ -99,20 +102,43 @@ const BOOTSTRAP_CODE = `(function (root) {
   }
 })(window);`;
 
-function renderHeader({ name, downloadPath, requires = [] }) {
+function readVersion({ bumpPatch = false } = {}) {
+  const pkg = JSON.parse(fs.readFileSync(PKG_FILE, 'utf8'));
+  let version = String(pkg.version || '8.5.0').trim();
+  if (bumpPatch) {
+    const parts = version.split('.').map(n => parseInt(n, 10) || 0);
+    while (parts.length < 3) parts.push(0);
+    parts[2] += 1;
+    version = parts.join('.');
+    pkg.version = version;
+    fs.writeFileSync(PKG_FILE, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
+  }
+  return version;
+}
+
+function syncFilterVersion(version) {
+  if (!fs.existsSync(FILTERS_FILE)) return;
+  const raw = fs.readFileSync(FILTERS_FILE, 'utf8').replace(/\r\n/g, '\n');
+  const updated = raw.replace(/^!\s*Version:.*$/m, `! Version: ${version}`);
+  if (updated !== raw) {
+    fs.writeFileSync(FILTERS_FILE, updated, 'utf8');
+  }
+}
+
+function renderHeader({ version, name, downloadPath, updatePath, requires = [] }) {
   const lines = [
     '// ==UserScript==',
     `// @name         ${name}`,
     `// @namespace    https://github.com/${REPO}`,
-    `// @version      ${VERSION}`,
-    '// @description  Modular Universal Engine v8.4: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.',
+    `// @version      ${version}`,
+    `// @description  Modular Universal Engine v${version}: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.`,
     '// @author       [T]ris',
     `// @homepageURL  https://github.com/${REPO}`,
     `// @supportURL   https://github.com/${REPO}/issues`,
-    `// @downloadURL  ${RAW_BASE}/${downloadPath}`,
-    `// @updateURL    ${RAW_BASE}/${downloadPath}`,
+    `// @downloadURL  ${CDN_BASE}/${downloadPath}`,
+    `// @updateURL    ${CDN_BASE}/${updatePath}`,
     ...TARGET_RULES,
-    ...requires.map(rel => `// @require      ${RAW_BASE}/${rel}?v=${VERSION}`),
+    ...requires.map(rel => `// @require      ${CDN_BASE}/${rel}`),
     '// @run-at       document-start',
     '// @grant        none',
     '// ==/UserScript=='
@@ -120,32 +146,39 @@ function renderHeader({ name, downloadPath, requires = [] }) {
   return lines.join('\n');
 }
 
-function build({ checkOnly = false } = {}) {
+function build({ checkOnly = false, bumpPatch = false } = {}) {
+  const version = readVersion({ bumpPatch: !checkOnly && bumpPatch });
   const loaded = [];
+
   for (const rel of MODULES) {
     const abs = path.join(ROOT, rel);
     if (!fs.existsSync(abs)) {
       throw new Error(`Missing module: ${rel}`);
     }
     const code = fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n').trimEnd();
-    // Validate each standalone module independently
     new vm.Script(code, { filename: rel });
     loaded.push({ rel, code });
   }
 
   const mainHeader = renderHeader({
+    version,
     name: 'Ultimate Mobile AdBlocker & Pro Experience (OMEGA)',
     downloadPath: 'chanquangcao.user.js',
+    updatePath: 'chanquangcao.meta.js',
     requires: MODULES
   });
+  const mainMetaSource = `${mainHeader}\n`;
   const mainSource = `${mainHeader}\n\n${BOOTSTRAP_CODE}\n`;
   new vm.Script(mainSource, { filename: 'chanquangcao.user.js' });
 
   const bundleHeader = renderHeader({
+    version,
     name: 'Ultimate Mobile AdBlocker & Pro Experience (OMEGA - Standalone Bundle)',
     downloadPath: 'dist/chanquangcao.bundle.user.js',
+    updatePath: 'dist/chanquangcao.bundle.meta.js',
     requires: []
   });
+  const bundleMetaSource = `${bundleHeader}\n`;
   const bundleSource =
     `${bundleHeader}\n\n` +
     `${loaded.map(m => m.code).join('\n\n')}\n\n` +
@@ -153,27 +186,35 @@ function build({ checkOnly = false } = {}) {
   new vm.Script(bundleSource, { filename: 'dist/chanquangcao.bundle.user.js' });
 
   if (checkOnly) {
-    const curMain = fs.existsSync(MAIN_FILE) ? fs.readFileSync(MAIN_FILE, 'utf8').replace(/\r\n/g, '\n') : '';
-    const curBundle = fs.existsSync(BUNDLE_FILE) ? fs.readFileSync(BUNDLE_FILE, 'utf8').replace(/\r\n/g, '\n') : '';
-    if (curMain !== mainSource) {
-      throw new Error('chanquangcao.user.js is out of date. Run `node build.js`.');
+    const targets = [
+      [MAIN_META_FILE, mainMetaSource, 'chanquangcao.meta.js'],
+      [MAIN_FILE, mainSource, 'chanquangcao.user.js'],
+      [BUNDLE_META_FILE, bundleMetaSource, 'dist/chanquangcao.bundle.meta.js'],
+      [BUNDLE_FILE, bundleSource, 'dist/chanquangcao.bundle.user.js']
+    ];
+    for (const [file, expected, label] of targets) {
+      const cur = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : '';
+      if (cur !== expected) {
+        throw new Error(`${label} is out of date. Run \`node build.js\`.`);
+      }
     }
-    if (curBundle !== bundleSource) {
-      throw new Error('dist/chanquangcao.bundle.user.js is out of date. Run `node build.js`.');
-    }
-    console.log(`Check OK: ${MODULES.length} standalone modules, thin main script, and dist bundle are valid & in sync.`);
+    console.log(`Check OK (v${version}): ${MODULES.length} standalone modules, meta files, thin main script, and dist bundle are valid & in sync.`);
     return;
   }
 
+  syncFilterVersion(version);
   fs.mkdirSync(BUNDLE_DIR, { recursive: true });
+  fs.writeFileSync(MAIN_META_FILE, mainMetaSource, 'utf8');
   fs.writeFileSync(MAIN_FILE, mainSource, 'utf8');
+  fs.writeFileSync(BUNDLE_META_FILE, bundleMetaSource, 'utf8');
   fs.writeFileSync(BUNDLE_FILE, bundleSource, 'utf8');
 
   const mainLines = mainSource.split('\n').length - 1;
   const bundleLines = bundleSource.split('\n').length - 1;
-  console.log(`Built chanquangcao.user.js (${mainLines} lines, @require ${MODULES.length} modules).`);
-  console.log(`Built dist/chanquangcao.bundle.user.js (${bundleLines} lines, standalone).`);
+  console.log(`Built v${version}: chanquangcao.user.js (${mainLines} lines, @require ${MODULES.length} modules via jsDelivr) + meta.js.`);
+  console.log(`Built v${version}: dist/chanquangcao.bundle.user.js (${bundleLines} lines, standalone) + meta.js.`);
 }
 
 const checkOnly = process.argv.includes('--check');
-build({ checkOnly });
+const bumpPatch = process.argv.includes('--bump-patch');
+build({ checkOnly, bumpPatch });

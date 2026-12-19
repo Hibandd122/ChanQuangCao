@@ -1,6 +1,7 @@
 ! Title: Ultimate Mobile AdBlock & Tracker Filters (OMEGA)
 ! Description: Chặn toàn bộ quảng cáo 3s, 5s preroll, TVC, VAST, TrafficJunky, Popunder, Adsterra, Clickadu, JuicyAds, ExoClick, TrafficStars, PopAds/PopCash, PropellerAds/Monetag, HilltopAds & AdSpyglass cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau
-! Version: 8.4
+! Version: 8.5.0
+! Expires: 6 hours
 ! Homepage: https://github.com/Hibandd122/ChanQuangCao
 
 ! ----------------------------------------------------

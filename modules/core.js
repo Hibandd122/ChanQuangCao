@@ -1250,7 +1250,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.4',
+    version: '8.5.0',
     active: true,
     halted: false,
     env: {

@@ -1,6 +1,6 @@
 {
   "name": "chan-quang-cao",
-  "version": "8.4.0",
+  "version": "8.5.0",
   "description": "Ultimate Mobile AdBlocker & Pro Experience (OMEGA) - Modular Userscript & AdGuard/uBlock Filters",
   "scripts": {
     "build": "node build.js",
