@@ -343,4 +343,4 @@
       }
     });
   });
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);

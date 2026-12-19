@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Ultimate Mobile AdBlocker & Pro Experience (OMEGA - Standalone Bundle)
 // @namespace    https://github.com/Hibandd122/ChanQuangCao
-// @version      8.1
-// @description  Modular Universal Engine v8.1: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.
+// @version      8.2
+// @description  Modular Universal Engine v8.2: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.
 // @author       [T]ris
 // @homepageURL  https://github.com/Hibandd122/ChanQuangCao
 // @supportURL   https://github.com/Hibandd122/ChanQuangCao/issues
-// @downloadURL  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/pornhub_mobile_ultimate_adblock.bundle.user.js
-// @updateURL    https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/pornhub_mobile_ultimate_adblock.bundle.user.js
+// @downloadURL  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/chanquangcao.bundle.user.js
+// @updateURL    https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/chanquangcao.bundle.user.js
 // @match        *://*.pornhub.com/*
 // @match        *://pornhub.com/*
 // @match        *://*.pornhubpremium.com/*
@@ -52,26 +52,18 @@
 // @include      *://*.cosplaytele.*/*
 // @include      *://cossora.*/*
 // @include      *://*.cossora.*/*
-// @include      *://hentaiz.*/*
-// @include      *://*.hentaiz.*/*
-// @include      *://hentaiz2.*/*
-// @include      *://*.hentaiz2.*/*
-// @include      *://hentaivs.*/*
-// @include      *://*.hentaivs.*/*
+// @include      *://hentaiz*.*/*
+// @include      *://*.hentaiz*.*/*
+// @include      *://hentaivs*.*/*
+// @include      *://*.hentaivs*.*/*
 // @include      *://haiten.*/*
 // @include      *://*.haiten.*/*
-// @include      *://phimsexhay.*/*
-// @include      *://*.phimsexhay.*/*
-// @include      *://phimsexmoi.*/*
-// @include      *://*.phimsexmoi.*/*
-// @include      *://xnhau.*/*
-// @include      *://*.xnhau.*/*
-// @include      /^https?:\/\/(?:[a-z0-9_\-\.]+\.)?cosplaytele(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})(?:\/|:|$)/
-// @include      /^https?:\/\/(?:[a-z0-9_\-\.]+\.)?cossora(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})(?:\/|:|$)/
-// @include      /^https?:\/\/(?:[a-z0-9_\-\.]+\.)?hentai(?:z|vs)[0-9]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})(?:\/|:|$)/
-// @include      /^https?:\/\/(?:[a-z0-9_\-\.]+\.)?haiten(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})(?:\/|:|$)/
-// @include      /^https?:\/\/(?:[a-z0-9_\-\.]+\.)?phimsex(?:hay|moi)[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})(?:\/|:|$)/
-// @include      /^https?:\/\/(?:[a-z0-9_\-\.]+\.)?xnhau[0-9]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})(?:\/|:|$)/
+// @include      *://phimsexhay*.*/*
+// @include      *://*.phimsexhay*.*/*
+// @include      *://phimsexmoi*.*/*
+// @include      *://*.phimsexmoi*.*/*
+// @include      *://xnhau*.*/*
+// @include      *://*.xnhau*.*/*
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
@@ -1054,7 +1046,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.1',
+    version: '8.2',
     active: true,
     halted: false,
     env: {
@@ -1121,7 +1113,7 @@
   };
 
   root[NS_KEY] = AG;
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);
 
 (function (root) {
   'use strict';
@@ -1824,7 +1816,7 @@
   AG.engines.attachKvsEngine = attachKvsEngine;
   AG.engines.attachHalimEngine = attachHalimEngine;
   AG.engines.isHalimAttached = () => halimEngineAttached;
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);
 
 (function (root) {
   'use strict';
@@ -2670,7 +2662,7 @@
       }, 1000);
     });
   });
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);
 
 (function (root) {
   'use strict';
@@ -3017,7 +3009,7 @@
       }
     });
   });
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);
 
 (function (root) {
   'use strict';
@@ -3030,4 +3022,4 @@
   } finally {
     try { delete root.__AG_OMEGA__; } catch (e) { root.__AG_OMEGA__ = undefined; }
   }
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);

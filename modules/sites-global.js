@@ -842,4 +842,4 @@
       }, 1000);
     });
   });
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);

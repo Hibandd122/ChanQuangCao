@@ -1,15 +1,15 @@
-# Ultimate Mobile AdBlocker & Pro Experience (OMEGA v8.1)
+# Ultimate Mobile AdBlocker & Pro Experience (OMEGA v8.2)
 
-Userscript + bộ lọc AdGuard/uBlock kiến trúc **Modular Universal Engine v8.1**: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, mở link tải trực tiếp, tua 10s & chống tắt màn hình cho 7 hệ web mục tiêu (chạy chặt chẽ theo danh sách domain, không ảnh hưởng các web thường).
+Userscript + bộ lọc AdGuard/uBlock kiến trúc **Modular Universal Engine v8.2**: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, mở link tải trực tiếp, tua 10s & chống tắt màn hình cho 7 hệ web mục tiêu (chạy chặt chẽ theo danh sách domain, không ảnh hưởng các web thường).
 
 ## Cài đặt nhanh
 
-- **File chính gọn (~94 dòng, dùng `@require` nạp 4 module từ GitHub — khuyên dùng cho Tampermonkey / Violentmonkey / AdGuard / Stay)**:
-  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/pornhub_mobile_ultimate_adblock.user.js
+- **File chính gọn (~86 dòng, dùng `@require` nạp 4 module từ GitHub — khuyên dùng cho Tampermonkey / Violentmonkey / AdGuard / Stay)**:
+  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/chanquangcao.user.js
 - **Bản gộp full dự phòng (cho trình quản lý Safari/iOS không hỗ trợ `@require`)**:
-  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/pornhub_mobile_ultimate_adblock.bundle.user.js
+  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/dist/chanquangcao.bundle.user.js
 - **Bộ lọc mạng AdGuard / uBlock Origin (khuyên dùng kèm để chặn ở tầng mạng)**:
-  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/pornhub_adblock_filters.txt
+  https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/chanquangcao_filters.txt
 
 ## Hệ web được hỗ trợ
 
@@ -26,15 +26,15 @@ Userscript + bộ lọc AdGuard/uBlock kiến trúc **Modular Universal Engine v
 ## Cấu trúc gọn (1 file chính + 4 module độc lập)
 
 ```text
-├── pornhub_mobile_ultimate_adblock.user.js       # File chính gọn (~94 dòng): metadata + 4 @require + boot()
+├── chanquangcao.user.js                          # File chính gọn (~86 dòng): metadata + 4 @require + boot()
 ├── dist/
-│   └── pornhub_mobile_ultimate_adblock.bundle.user.js  # Bản gộp full dự phòng (tự build từ modules/)
+│   └── chanquangcao.bundle.user.js               # Bản gộp full dự phòng (tự build từ modules/)
 ├── modules/
 │   ├── core.js                                   # Phân loại domain, 82 blocked domains, WASM neutralizer, fetch/XHR/popup shield
 │   ├── engines.js                                # Mobile UX (tua ±10s, WakeLock), KVS engine, Halim/WP-XXX engine
 │   ├── sites-global.js                           # Pornhub, CosplayTele/Cossora, Rule34.xxx, Rule34Video
 │   └── sites-vn.js                               # HentaiZ/Haiten, PhimSexHay/PhimSexMoi, XNhau + auto-detect fallback
-├── pornhub_adblock_filters.txt                   # Bộ lọc AdGuard / uBlock Origin đồng bộ 1-1
+├── chanquangcao_filters.txt                      # Bộ lọc AdGuard / uBlock Origin đồng bộ 1-1
 └── build.js                                      # Đồng bộ file chính, bản dist/ và kiểm tra cú pháp (0 dependency)
 ```
 

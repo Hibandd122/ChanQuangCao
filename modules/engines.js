@@ -699,4 +699,4 @@
   AG.engines.attachKvsEngine = attachKvsEngine;
   AG.engines.attachHalimEngine = attachHalimEngine;
   AG.engines.isHalimAttached = () => halimEngineAttached;
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);

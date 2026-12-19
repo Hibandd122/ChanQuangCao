@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = __dirname;
-const VERSION = '8.1';
+const VERSION = '8.2';
 const REPO = 'Hibandd122/ChanQuangCao';
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/main`;
 
@@ -17,9 +17,9 @@ const MODULES = [
   'modules/sites-vn.js'
 ];
 
-const MAIN_FILE = path.join(ROOT, 'pornhub_mobile_ultimate_adblock.user.js');
+const MAIN_FILE = path.join(ROOT, 'chanquangcao.user.js');
 const BUNDLE_DIR = path.join(ROOT, 'dist');
-const BUNDLE_FILE = path.join(BUNDLE_DIR, 'pornhub_mobile_ultimate_adblock.bundle.user.js');
+const BUNDLE_FILE = path.join(BUNDLE_DIR, 'chanquangcao.bundle.user.js');
 
 const TARGET_RULES = [
   '// @match        *://*.pornhub.com/*',
@@ -66,26 +66,18 @@ const TARGET_RULES = [
   '// @include      *://*.cosplaytele.*/*',
   '// @include      *://cossora.*/*',
   '// @include      *://*.cossora.*/*',
-  '// @include      *://hentaiz.*/*',
-  '// @include      *://*.hentaiz.*/*',
-  '// @include      *://hentaiz2.*/*',
-  '// @include      *://*.hentaiz2.*/*',
-  '// @include      *://hentaivs.*/*',
-  '// @include      *://*.hentaivs.*/*',
+  '// @include      *://hentaiz*.*/*',
+  '// @include      *://*.hentaiz*.*/*',
+  '// @include      *://hentaivs*.*/*',
+  '// @include      *://*.hentaivs*.*/*',
   '// @include      *://haiten.*/*',
   '// @include      *://*.haiten.*/*',
-  '// @include      *://phimsexhay.*/*',
-  '// @include      *://*.phimsexhay.*/*',
-  '// @include      *://phimsexmoi.*/*',
-  '// @include      *://*.phimsexmoi.*/*',
-  '// @include      *://xnhau.*/*',
-  '// @include      *://*.xnhau.*/*',
-  '// @include      /^https?:\\/\\/(?:[a-z0-9_\\-\\.]+\\.)?cosplaytele(?:\\.(?:co|com|net|org|gov|edu|ac)\\.[a-z]{2}|\\.[a-z]{2,})(?:\\/|:|$)/',
-  '// @include      /^https?:\\/\\/(?:[a-z0-9_\\-\\.]+\\.)?cossora(?:\\.(?:co|com|net|org|gov|edu|ac)\\.[a-z]{2}|\\.[a-z]{2,})(?:\\/|:|$)/',
-  '// @include      /^https?:\\/\\/(?:[a-z0-9_\\-\\.]+\\.)?hentai(?:z|vs)[0-9]*(?:\\.(?:co|com|net|org|gov|edu|ac)\\.[a-z]{2}|\\.[a-z]{2,})(?:\\/|:|$)/',
-  '// @include      /^https?:\\/\\/(?:[a-z0-9_\\-\\.]+\\.)?haiten(?:\\.(?:co|com|net|org|gov|edu|ac)\\.[a-z]{2}|\\.[a-z]{2,})(?:\\/|:|$)/',
-  '// @include      /^https?:\\/\\/(?:[a-z0-9_\\-\\.]+\\.)?phimsex(?:hay|moi)[a-z0-9-]*(?:\\.(?:co|com|net|org|gov|edu|ac)\\.[a-z]{2}|\\.[a-z]{2,})(?:\\/|:|$)/',
-  '// @include      /^https?:\\/\\/(?:[a-z0-9_\\-\\.]+\\.)?xnhau[0-9]*(?:\\.(?:co|com|net|org|gov|edu|ac)\\.[a-z]{2}|\\.[a-z]{2,})(?:\\/|:|$)/'
+  '// @include      *://phimsexhay*.*/*',
+  '// @include      *://*.phimsexhay*.*/*',
+  '// @include      *://phimsexmoi*.*/*',
+  '// @include      *://*.phimsexmoi*.*/*',
+  '// @include      *://xnhau*.*/*',
+  '// @include      *://*.xnhau*.*/*'
 ];
 
 const BOOTSTRAP_CODE = `(function (root) {
@@ -99,7 +91,7 @@ const BOOTSTRAP_CODE = `(function (root) {
   } finally {
     try { delete root.__AG_OMEGA__; } catch (e) { root.__AG_OMEGA__ = undefined; }
   }
-})(typeof globalThis !== 'undefined' ? globalThis : window);`;
+})(window);`;
 
 function renderHeader({ name, downloadPath, requires = [] }) {
   const lines = [
@@ -107,7 +99,7 @@ function renderHeader({ name, downloadPath, requires = [] }) {
     `// @name         ${name}`,
     `// @namespace    https://github.com/${REPO}`,
     `// @version      ${VERSION}`,
-    '// @description  Modular Universal Engine v8.1: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.',
+    '// @description  Modular Universal Engine v8.2: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.',
     '// @author       [T]ris',
     `// @homepageURL  https://github.com/${REPO}`,
     `// @supportURL   https://github.com/${REPO}/issues`,
@@ -137,31 +129,31 @@ function build({ checkOnly = false } = {}) {
 
   const mainHeader = renderHeader({
     name: 'Ultimate Mobile AdBlocker & Pro Experience (OMEGA)',
-    downloadPath: 'pornhub_mobile_ultimate_adblock.user.js',
+    downloadPath: 'chanquangcao.user.js',
     requires: MODULES
   });
   const mainSource = `${mainHeader}\n\n${BOOTSTRAP_CODE}\n`;
-  new vm.Script(mainSource, { filename: 'pornhub_mobile_ultimate_adblock.user.js' });
+  new vm.Script(mainSource, { filename: 'chanquangcao.user.js' });
 
   const bundleHeader = renderHeader({
     name: 'Ultimate Mobile AdBlocker & Pro Experience (OMEGA - Standalone Bundle)',
-    downloadPath: 'dist/pornhub_mobile_ultimate_adblock.bundle.user.js',
+    downloadPath: 'dist/chanquangcao.bundle.user.js',
     requires: []
   });
   const bundleSource =
     `${bundleHeader}\n\n` +
     `${loaded.map(m => m.code).join('\n\n')}\n\n` +
     `${BOOTSTRAP_CODE}\n`;
-  new vm.Script(bundleSource, { filename: 'dist/pornhub_mobile_ultimate_adblock.bundle.user.js' });
+  new vm.Script(bundleSource, { filename: 'dist/chanquangcao.bundle.user.js' });
 
   if (checkOnly) {
     const curMain = fs.existsSync(MAIN_FILE) ? fs.readFileSync(MAIN_FILE, 'utf8').replace(/\r\n/g, '\n') : '';
     const curBundle = fs.existsSync(BUNDLE_FILE) ? fs.readFileSync(BUNDLE_FILE, 'utf8').replace(/\r\n/g, '\n') : '';
     if (curMain !== mainSource) {
-      throw new Error('pornhub_mobile_ultimate_adblock.user.js is out of date. Run `node build.js`.');
+      throw new Error('chanquangcao.user.js is out of date. Run `node build.js`.');
     }
     if (curBundle !== bundleSource) {
-      throw new Error('dist/pornhub_mobile_ultimate_adblock.bundle.user.js is out of date. Run `node build.js`.');
+      throw new Error('dist/chanquangcao.bundle.user.js is out of date. Run `node build.js`.');
     }
     console.log(`Check OK: ${MODULES.length} standalone modules, thin main script, and dist bundle are valid & in sync.`);
     return;
@@ -173,8 +165,8 @@ function build({ checkOnly = false } = {}) {
 
   const mainLines = mainSource.split('\n').length - 1;
   const bundleLines = bundleSource.split('\n').length - 1;
-  console.log(`Built pornhub_mobile_ultimate_adblock.user.js (${mainLines} lines, @require ${MODULES.length} modules).`);
-  console.log(`Built dist/pornhub_mobile_ultimate_adblock.bundle.user.js (${bundleLines} lines, standalone).`);
+  console.log(`Built chanquangcao.user.js (${mainLines} lines, @require ${MODULES.length} modules).`);
+  console.log(`Built dist/chanquangcao.bundle.user.js (${bundleLines} lines, standalone).`);
 }
 
 const checkOnly = process.argv.includes('--check');

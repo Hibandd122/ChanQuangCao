@@ -976,7 +976,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.1',
+    version: '8.2',
     active: true,
     halted: false,
     env: {
@@ -1043,4 +1043,4 @@
   };
 
   root[NS_KEY] = AG;
-})(typeof globalThis !== 'undefined' ? globalThis : window);
+})(window);
