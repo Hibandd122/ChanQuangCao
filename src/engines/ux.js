@@ -1,0 +1,347 @@
+  // ==============================================================================
+  // 3. REUSABLE ENGINE LAYER: MOBILE PLAYER UX, KVS PLAYER ENGINE, HALIM THEME ENGINE
+  // ==============================================================================
+
+  // ------------------------------------------------------------------------------
+  // 3A. UNIVERSAL MOBILE PLAYER UX ENGINE (TUA 10S THÔNG MINH & WAKELOCK)
+  // ------------------------------------------------------------------------------
+  const CONTROL_SELECTOR = [
+    'button',
+    'a',
+    'input',
+    'select',
+    'textarea',
+    '[role="button"]',
+    '[role="slider"]',
+    '[role="menuitem"]',
+    '.mgp_controlBar',
+    '.mgp_controls',
+    '.mgp_progress',
+    '.mgp_options',
+    '.vjs-control-bar',
+    '.vjs-big-play-button',
+    '.vjs-menu',
+    '.jw-controlbar',
+    '.jw-display-controls',
+    '.jw-display-icon-container',
+    '.jw-icon-display',
+    '.jw-icon-rewind',
+    '.jw-settings-menu',
+    '.jw-nextup-container',
+    '.art-bottom',
+    '.art-controls',
+    '.art-control',
+    '.art-progress',
+    '.art-setting',
+    '.art-settings',
+    '.art-state',
+    '.art-layer',
+    '.art-mask',
+    '.art-info',
+    '.art-notice',
+    '.art-contextmenus',
+    '.art-lock',
+    '.fluid_controls_container',
+    '.fluid_initial_play',
+    '[class*="fluid_control"]',
+    '.fluid_context_menu',
+    '.kt-controls',
+    '.fp-controls',
+    '.plyr__controls',
+    '.plyr__control',
+    '.controls'
+  ].join(', ');
+
+  const EXPLICIT_PLAYER_SELECTOR = '#player, .mgp_player, .kt-player, .video-js, .jwplayer, .art-video-player, .fluid_video_wrapper, .plyr, #gelcomVideoPlayer';
+  const AD_VIDEO_CONTAINER_SELECTOR = '.spot, .fxSlot, .fxMidWrap, #fxBotGuest, .ad-container, .video-ad-wrap, .videoPreview, .js-videoThumb';
+
+  const isMainPlaybackVideo = (v) => {
+    if (!v) return false;
+    if (v.closest && v.closest(AD_VIDEO_CONTAINER_SELECTOR)) return false;
+    if (v.id === 'gelcomVideoPlayer' || (v.closest && v.closest(EXPLICIT_PLAYER_SELECTOR))) {
+      return true;
+    }
+    if (v.muted && v.loop && v.autoplay) return false;
+    try {
+      const r = v.getBoundingClientRect();
+      if (r && (r.width < 200 || r.height < 120)) return false;
+    } catch (e) { }
+    return true;
+  };
+
+  const findMainPlayerWrapper = () => {
+    const explicit = document.querySelector('.art-video-player') ||
+      document.querySelector('.jwplayer') ||
+      document.querySelector('.fluid_video_wrapper') ||
+      document.querySelector('.video-js') ||
+      document.querySelector('.plyr') ||
+      document.querySelector('.mgp_player') ||
+      document.querySelector('.kt-player') ||
+      document.getElementById('player');
+    if (explicit) return explicit;
+
+    const r34Video = document.getElementById('gelcomVideoPlayer');
+    if (r34Video && r34Video.parentElement) return r34Video.parentElement;
+
+    const videos = document.querySelectorAll('video');
+    for (const v of videos) {
+      if (!isMainPlaybackVideo(v)) continue;
+      if (v.parentElement && v.parentElement !== document.documentElement) {
+        return v.parentElement;
+      }
+    }
+    return null;
+  };
+
+  // Tự động phát hiện player đã tích hợp sẵn tua chạm đúp (XNhau xnPlayerUI, KVS kt_seek, Pornhub MGP mobile) để không tua x2
+  const hasNativeDoubleTapPlayer = (playerWrapper) => {
+    if (isPH || isRule34Video || isXNhau) return true;
+    if (
+      typeof window.xnPlayerUI !== 'undefined' ||
+      typeof window.kt_seek !== 'undefined' ||
+      typeof window.ktSeek !== 'undefined' ||
+      typeof window.MGP !== 'undefined'
+    ) {
+      return true;
+    }
+    if (playerWrapper && playerWrapper.matches && playerWrapper.matches('.mgp_player')) {
+      return true;
+    }
+    if (document.querySelector('script[src*="kt_seek"], script[src*="xn_player"], script[src*="mobile-player"]')) {
+      return true;
+    }
+    return false;
+  };
+
+  const showSeekToast = (container, text) => {
+    if (!container) return;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    const hostEl = (fsEl && fsEl.tagName !== 'VIDEO') ? fsEl : container;
+    const isBodyHost = hostEl === document.body || hostEl === document.documentElement;
+
+    if (!isBodyHost) {
+      try {
+        if (window.getComputedStyle(hostEl).position === 'static') {
+          hostEl.style.position = 'relative';
+        }
+      } catch (e) { }
+    }
+
+    let toast = document.getElementById('antigravity-seek-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'antigravity-seek-toast';
+      toast.style.cssText = `
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.75);
+        color: #ff9000;
+        font-size: 18px;
+        font-weight: bold;
+        padding: 10px 20px;
+        border-radius: 20px;
+        pointer-events: none;
+        z-index: 99999;
+        transition: opacity 0.3s;
+      `;
+    }
+    toast.style.position = isBodyHost ? 'fixed' : 'absolute';
+    if (toast.parentElement !== hostEl) {
+      hostEl.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.style.opacity = '1';
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => {
+      toast.style.opacity = '0';
+    }, 600);
+  };
+
+  const setupDoubleTapSeek = () => {
+    const playerWrapper = findMainPlayerWrapper();
+    if (!playerWrapper || playerWrapper.dataset.hasTapSeek) return;
+    if (hasNativeDoubleTapPlayer(playerWrapper)) return;
+    playerWrapper.dataset.hasTapSeek = 'true';
+
+    let lastTapTime = 0;
+    let lastTapZone = '';
+    let lastTapX = 0;
+    let lastTapY = 0;
+    let touchStartTime = 0;
+    let startX = 0;
+    let startY = 0;
+    let moved = false;
+    let multiTouch = false;
+
+    const resetTouch = () => {
+      lastTapTime = 0;
+      lastTapZone = '';
+      moved = false;
+      multiTouch = false;
+    };
+
+    playerWrapper.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) {
+        multiTouch = true;
+        return;
+      }
+      multiTouch = false;
+      moved = false;
+      touchStartTime = Date.now();
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    playerWrapper.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length !== 1) {
+        multiTouch = true;
+        return;
+      }
+      if (Math.abs(e.touches[0].clientX - startX) > 24 || Math.abs(e.touches[0].clientY - startY) > 24) {
+        moved = true;
+      }
+    }, { passive: true });
+
+    playerWrapper.addEventListener('touchcancel', resetTouch, { passive: true });
+
+    playerWrapper.addEventListener('touchend', (e) => {
+      if (hasNativeDoubleTapPlayer(playerWrapper)) return;
+      const now = Date.now();
+      if (
+        multiTouch ||
+        moved ||
+        !e.changedTouches ||
+        e.changedTouches.length !== 1 ||
+        (touchStartTime > 0 && now - touchStartTime >= 250)
+      ) {
+        lastTapTime = 0;
+        lastTapZone = '';
+        return;
+      }
+      const target = e.target;
+      if (target && target.closest && target.closest(CONTROL_SELECTOR)) {
+        lastTapTime = 0;
+        lastTapZone = '';
+        return;
+      }
+
+      const touch = e.changedTouches[0];
+      const rect = playerWrapper.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = touch.clientX - rect.left;
+      const y = touch.clientY - rect.top;
+      const leftZoneLimit = rect.width * 0.35;
+      const rightZoneStart = rect.width * 0.65;
+
+      // Vùng chết 30% giữa (35%..65%) dành riêng cho Play/Pause/Fullscreen
+      let zone = '';
+      if (x < leftZoneLimit) zone = 'left';
+      else if (x > rightZoneStart) zone = 'right';
+      else {
+        lastTapTime = 0;
+        lastTapZone = '';
+        return;
+      }
+
+      const tapLength = now - lastTapTime;
+      const maxDx = Math.max(80, rect.width * 0.25);
+
+      if (
+        tapLength < 300 &&
+        tapLength > 0 &&
+        zone === lastTapZone &&
+        Math.abs(x - lastTapX) <= maxDx &&
+        Math.abs(y - lastTapY) <= 80
+      ) {
+        let video = playerWrapper.querySelector('video');
+        if (!video) {
+          const fallback = document.querySelector('video');
+          if (fallback && isMainPlaybackVideo(fallback)) video = fallback;
+        }
+        if (video && Number.isFinite(video.duration) && video.duration > 0) {
+          if (zone === 'right') {
+            video.currentTime = Math.min(video.duration, video.currentTime + 10);
+            showSeekToast(playerWrapper, '+10s ⏩');
+          } else {
+            video.currentTime = Math.max(0, video.currentTime - 10);
+            showSeekToast(playerWrapper, '⏪ -10s');
+          }
+          if (e.cancelable) e.preventDefault();
+        }
+        lastTapTime = 0;
+        lastTapZone = '';
+        return;
+      }
+
+      lastTapTime = now;
+      lastTapZone = zone;
+      lastTapX = x;
+      lastTapY = y;
+    }, { passive: false });
+  };
+
+  let wakeLock = null;
+  let wakeLockPending = false;
+  let wakeVisibilityBound = false;
+
+  const hasPlayingVideo = () => {
+    const videos = document.querySelectorAll('video');
+    for (const v of videos) {
+      if (!v.paused && !v.ended && isMainPlaybackVideo(v)) return true;
+    }
+    return false;
+  };
+
+  const requestWakeLock = async () => {
+    if (!('wakeLock' in navigator) || wakeLock || wakeLockPending || document.visibilityState !== 'visible') {
+      return;
+    }
+    wakeLockPending = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!hasPlayingVideo() || document.visibilityState !== 'visible') {
+        lock.release().catch(() => { });
+        return;
+      }
+      wakeLock = lock;
+      lock.addEventListener('release', () => {
+        if (wakeLock === lock) wakeLock = null;
+      });
+    } catch (err) {
+    } finally {
+      wakeLockPending = false;
+    }
+  };
+
+  const releaseWakeLockIfIdle = () => {
+    if (wakeLock && !hasPlayingVideo()) {
+      const lock = wakeLock;
+      wakeLock = null;
+      lock.release().catch(() => { });
+    }
+  };
+
+  const hookWakeLock = () => {
+    if (!wakeVisibilityBound) {
+      wakeVisibilityBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && hasPlayingVideo()) {
+          requestWakeLock();
+        }
+      });
+    }
+
+    document.querySelectorAll('video').forEach(video => {
+      if (video.dataset.hasWakeLock || !isMainPlaybackVideo(video)) return;
+      video.dataset.hasWakeLock = 'true';
+      video.addEventListener('play', requestWakeLock);
+      video.addEventListener('pause', releaseWakeLockIfIdle);
+      video.addEventListener('ended', releaseWakeLockIfIdle);
+      if (!video.paused && !video.ended) {
+        requestWakeLock();
+      }
+    });
+  };
