@@ -14,17 +14,17 @@
   // ==============================================================================
   const host = (window.location.hostname || '').toLowerCase();
   const isPH = /(?:^|\.)pornhub(?:premium)?\.(?:com|org|net)$/i.test(host);
-  const isCossora = /(?:^|\.)cossora(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isCossora = /(?:^|\.)cossora[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
   const isCosplay =
-    /(?:^|\.)cosplaytele(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host) ||
+    /(?:^|\.)cosplaytele[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host) ||
     isCossora;
-  const isHentaiZ = /(?:^|\.)hentai(?:z|vs)[0-9]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isHentaiZ = /(?:^|\.)hentai(?:z|vs)[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
   const isHentaiZPortal = /^(?:www\.)?hentaiz\.to$/i.test(host);
-  const isHaitenPlayer = /(?:^|\.)haiten(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isHaitenPlayer = /(?:^|\.)haiten[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
   const isRule34 = /(?:^|\.)rule34\.xxx$/i.test(host);
   const isRule34Video = /(?:^|\.)rule34video\.com$/i.test(host);
   const isPhimSexHay = /(?:^|\.)phimsex(?:hay|moi)[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
-  const isXNhau = /(?:^|\.)xnhau[0-9]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isXNhau = /(?:^|\.)xnhau[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
 
   const isTargetSite =
     isPH ||
@@ -976,7 +976,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.2',
+    version: '8.3',
     active: true,
     halted: false,
     env: {

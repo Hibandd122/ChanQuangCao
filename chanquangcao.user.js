@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Ultimate Mobile AdBlocker & Pro Experience (OMEGA)
 // @namespace    https://github.com/Hibandd122/ChanQuangCao
-// @version      8.2
-// @description  Modular Universal Engine v8.2: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.
+// @version      8.3
+// @description  Modular Universal Engine v8.3: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.
 // @author       [T]ris
 // @homepageURL  https://github.com/Hibandd122/ChanQuangCao
 // @supportURL   https://github.com/Hibandd122/ChanQuangCao/issues
@@ -48,26 +48,28 @@
 // @match        *://xnhau.sale/*
 // @match        *://*.xnhau.nz/*
 // @match        *://xnhau.nz/*
-// @include      *://cosplaytele.*/*
-// @include      *://*.cosplaytele.*/*
-// @include      *://cossora.*/*
-// @include      *://*.cossora.*/*
+// @match        *://*.xnhauvn.com/*
+// @match        *://xnhauvn.com/*
+// @include      *://cosplaytele*.*/*
+// @include      *://*.cosplaytele*.*/*
+// @include      *://cossora*.*/*
+// @include      *://*.cossora*.*/*
 // @include      *://hentaiz*.*/*
 // @include      *://*.hentaiz*.*/*
 // @include      *://hentaivs*.*/*
 // @include      *://*.hentaivs*.*/*
-// @include      *://haiten.*/*
-// @include      *://*.haiten.*/*
+// @include      *://haiten*.*/*
+// @include      *://*.haiten*.*/*
 // @include      *://phimsexhay*.*/*
 // @include      *://*.phimsexhay*.*/*
 // @include      *://phimsexmoi*.*/*
 // @include      *://*.phimsexmoi*.*/*
 // @include      *://xnhau*.*/*
 // @include      *://*.xnhau*.*/*
-// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/core.js?v=8.2
-// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/engines.js?v=8.2
-// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/sites-global.js?v=8.2
-// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/sites-vn.js?v=8.2
+// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/core.js?v=8.3
+// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/engines.js?v=8.3
+// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/sites-global.js?v=8.3
+// @require      https://raw.githubusercontent.com/Hibandd122/ChanQuangCao/main/modules/sites-vn.js?v=8.3
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==

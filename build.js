@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = __dirname;
-const VERSION = '8.2';
+const VERSION = '8.3';
 const REPO = 'Hibandd122/ChanQuangCao';
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/main`;
 
@@ -62,16 +62,18 @@ const TARGET_RULES = [
   '// @match        *://xnhau.sale/*',
   '// @match        *://*.xnhau.nz/*',
   '// @match        *://xnhau.nz/*',
-  '// @include      *://cosplaytele.*/*',
-  '// @include      *://*.cosplaytele.*/*',
-  '// @include      *://cossora.*/*',
-  '// @include      *://*.cossora.*/*',
+  '// @match        *://*.xnhauvn.com/*',
+  '// @match        *://xnhauvn.com/*',
+  '// @include      *://cosplaytele*.*/*',
+  '// @include      *://*.cosplaytele*.*/*',
+  '// @include      *://cossora*.*/*',
+  '// @include      *://*.cossora*.*/*',
   '// @include      *://hentaiz*.*/*',
   '// @include      *://*.hentaiz*.*/*',
   '// @include      *://hentaivs*.*/*',
   '// @include      *://*.hentaivs*.*/*',
-  '// @include      *://haiten.*/*',
-  '// @include      *://*.haiten.*/*',
+  '// @include      *://haiten*.*/*',
+  '// @include      *://*.haiten*.*/*',
   '// @include      *://phimsexhay*.*/*',
   '// @include      *://*.phimsexhay*.*/*',
   '// @include      *://phimsexmoi*.*/*',
@@ -99,7 +101,7 @@ function renderHeader({ name, downloadPath, requires = [] }) {
     `// @name         ${name}`,
     `// @namespace    https://github.com/${REPO}`,
     `// @version      ${VERSION}`,
-    '// @description  Modular Universal Engine v8.2: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.',
+    '// @description  Modular Universal Engine v8.3: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.',
     '// @author       [T]ris',
     `// @homepageURL  https://github.com/${REPO}`,
     `// @supportURL   https://github.com/${REPO}/issues`,

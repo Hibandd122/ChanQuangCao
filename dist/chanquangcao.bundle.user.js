@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Ultimate Mobile AdBlocker & Pro Experience (OMEGA - Standalone Bundle)
 // @namespace    https://github.com/Hibandd122/ChanQuangCao
-// @version      8.2
-// @description  Modular Universal Engine v8.2: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.
+// @version      8.3
+// @description  Modular Universal Engine v8.3: chặn quảng cáo, popunder, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau.
 // @author       [T]ris
 // @homepageURL  https://github.com/Hibandd122/ChanQuangCao
 // @supportURL   https://github.com/Hibandd122/ChanQuangCao/issues
@@ -48,16 +48,18 @@
 // @match        *://xnhau.sale/*
 // @match        *://*.xnhau.nz/*
 // @match        *://xnhau.nz/*
-// @include      *://cosplaytele.*/*
-// @include      *://*.cosplaytele.*/*
-// @include      *://cossora.*/*
-// @include      *://*.cossora.*/*
+// @match        *://*.xnhauvn.com/*
+// @match        *://xnhauvn.com/*
+// @include      *://cosplaytele*.*/*
+// @include      *://*.cosplaytele*.*/*
+// @include      *://cossora*.*/*
+// @include      *://*.cossora*.*/*
 // @include      *://hentaiz*.*/*
 // @include      *://*.hentaiz*.*/*
 // @include      *://hentaivs*.*/*
 // @include      *://*.hentaivs*.*/*
-// @include      *://haiten.*/*
-// @include      *://*.haiten.*/*
+// @include      *://haiten*.*/*
+// @include      *://*.haiten*.*/*
 // @include      *://phimsexhay*.*/*
 // @include      *://*.phimsexhay*.*/*
 // @include      *://phimsexmoi*.*/*
@@ -84,17 +86,17 @@
   // ==============================================================================
   const host = (window.location.hostname || '').toLowerCase();
   const isPH = /(?:^|\.)pornhub(?:premium)?\.(?:com|org|net)$/i.test(host);
-  const isCossora = /(?:^|\.)cossora(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isCossora = /(?:^|\.)cossora[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
   const isCosplay =
-    /(?:^|\.)cosplaytele(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host) ||
+    /(?:^|\.)cosplaytele[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host) ||
     isCossora;
-  const isHentaiZ = /(?:^|\.)hentai(?:z|vs)[0-9]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isHentaiZ = /(?:^|\.)hentai(?:z|vs)[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
   const isHentaiZPortal = /^(?:www\.)?hentaiz\.to$/i.test(host);
-  const isHaitenPlayer = /(?:^|\.)haiten(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isHaitenPlayer = /(?:^|\.)haiten[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
   const isRule34 = /(?:^|\.)rule34\.xxx$/i.test(host);
   const isRule34Video = /(?:^|\.)rule34video\.com$/i.test(host);
   const isPhimSexHay = /(?:^|\.)phimsex(?:hay|moi)[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
-  const isXNhau = /(?:^|\.)xnhau[0-9]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
+  const isXNhau = /(?:^|\.)xnhau[a-z0-9-]*(?:\.(?:co|com|net|org|gov|edu|ac)\.[a-z]{2}|\.[a-z]{2,})$/i.test(host);
 
   const isTargetSite =
     isPH ||
@@ -1046,7 +1048,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.2',
+    version: '8.3',
     active: true,
     halted: false,
     env: {

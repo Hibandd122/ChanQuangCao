@@ -1,6 +1,6 @@
 ! Title: Ultimate Mobile AdBlock & Tracker Filters (OMEGA)
 ! Description: Chặn toàn bộ quảng cáo 3s, 5s preroll, TVC, VAST, TrafficJunky, Popunder, Adsterra, Clickadu, JuicyAds, ExoClick, TrafficStars, PopAds/PopCash, PropellerAds/Monetag, HilltopAds & AdSpyglass cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi & XNhau
-! Version: 8.2
+! Version: 8.3
 ! Homepage: https://github.com/Hibandd122/ChanQuangCao
 
 ! ----------------------------------------------------
@@ -270,30 +270,30 @@ phimsexhay.*,phimsexmoi.*##a[href*="ok999.me"]
 phimsexhay.*,phimsexmoi.*##a[href*="bit.ly/"]
 
 ! XNhau Filters
-xnhau.*##:not(#_iframe_content) > div.spot
-xnhau.*##.fxPaneBody
-xnhau.*##.sponsor
-xnhau.*###fxBotGuest
-xnhau.*##.fxSlot
-xnhau.*##.fxSlot--bot
-xnhau.*##.fxMidWrap
-xnhau.*##.fxMid
-xnhau.*##.xnhw-adcell
-xnhau.*##.video-ad-wrap
-xnhau.*##.ad-container
-xnhau.*###xnApp
-xnhau.*##.ads-contact
-xnhau.*##[data-cl-spot]
-xnhau.*##div[id^="cl-"]
-xnhau.*##div[id*="cl-spot"]
-xnhau.*##ins[data-zoneid]
-xnhau.*##a[href*="88833vip3.com"]
-xnhau.*##a[href*="shortlink.linkroyal.workers.dev"]
-xnhau.*##a[href*="th3plus.pages.dev"]
-xnhau.*##a[href*="vapshortlink.com"]
-xnhau.*##a[href*="006mm88.com"]
-xnhau.*##a[href*="acquirecardedsullen.com"]
-xnhau.*##a[href*="bit.ly/"]
+xnhau.*,xnhauvn.*##:not(#_iframe_content) > div.spot
+xnhau.*,xnhauvn.*##.fxPaneBody
+xnhau.*,xnhauvn.*##.sponsor
+xnhau.*,xnhauvn.*###fxBotGuest
+xnhau.*,xnhauvn.*##.fxSlot
+xnhau.*,xnhauvn.*##.fxSlot--bot
+xnhau.*,xnhauvn.*##.fxMidWrap
+xnhau.*,xnhauvn.*##.fxMid
+xnhau.*,xnhauvn.*##.xnhw-adcell
+xnhau.*,xnhauvn.*##.video-ad-wrap
+xnhau.*,xnhauvn.*##.ad-container
+xnhau.*,xnhauvn.*###xnApp
+xnhau.*,xnhauvn.*##.ads-contact
+xnhau.*,xnhauvn.*##[data-cl-spot]
+xnhau.*,xnhauvn.*##div[id^="cl-"]
+xnhau.*,xnhauvn.*##div[id*="cl-spot"]
+xnhau.*,xnhauvn.*##ins[data-zoneid]
+xnhau.*,xnhauvn.*##a[href*="88833vip3.com"]
+xnhau.*,xnhauvn.*##a[href*="shortlink.linkroyal.workers.dev"]
+xnhau.*,xnhauvn.*##a[href*="th3plus.pages.dev"]
+xnhau.*,xnhauvn.*##a[href*="vapshortlink.com"]
+xnhau.*,xnhauvn.*##a[href*="006mm88.com"]
+xnhau.*,xnhauvn.*##a[href*="acquirecardedsullen.com"]
+xnhau.*,xnhauvn.*##a[href*="bit.ly/"]
 
 ! ----------------------------------------------------
 ! 3. SCRIPTLETS INJECTION (Bypass Preroll, Popunders & Direct Links)
@@ -326,9 +326,9 @@ phimsexhay.*,phimsexmoi.*#%#//scriptlet('set-constant', 'otherpopmax', '0')
 phimsexhay.*,phimsexmoi.*#%#//scriptlet('set-constant', 'ol', 'noopFunc')
 phimsexhay.*,phimsexmoi.*#%#//scriptlet('prevent-window-open')
 
-xnhau.*#%#//scriptlet('set-constant', 'ppc', '1')
-xnhau.*#%#//scriptlet('set-constant', 'snvbchm', 'noopFunc')
-xnhau.*#%#//scriptlet('set-constant', 'musym', 'noopFunc')
-xnhau.*#%#//scriptlet('set-constant', 'xaxcjoy', 'noopFunc')
-xnhau.*#%#//scriptlet('set-constant', 'fvblul', 'noopFunc')
-xnhau.*#%#//scriptlet('prevent-window-open')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'ppc', '1')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'snvbchm', 'noopFunc')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'musym', 'noopFunc')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'xaxcjoy', 'noopFunc')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'fvblul', 'noopFunc')
+xnhau.*,xnhauvn.*#%#//scriptlet('prevent-window-open')
