@@ -1,5 +1,7 @@
-(function (root) {
+(function (window) {
   'use strict';
+
+  const root = window;
 
   const AG = root.__AG_OMEGA__;
   if (!AG || !AG.active) return;
@@ -843,4 +845,4 @@
       }, 1000);
     });
   });
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);

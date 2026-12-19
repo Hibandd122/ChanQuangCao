@@ -89,18 +89,18 @@ const TARGET_RULES = [
   '// @include      *://*.xnhau*.*/*'
 ];
 
-const BOOTSTRAP_CODE = `(function (root) {
+const BOOTSTRAP_CODE = `(function (window) {
   'use strict';
 
-  const AG = root.__AG_OMEGA__;
+  const AG = window.__AG_OMEGA__;
   if (!AG || !AG.active) return;
 
   try {
     AG.boot();
   } finally {
-    try { delete root.__AG_OMEGA__; } catch (e) { root.__AG_OMEGA__ = undefined; }
+    try { delete window.__AG_OMEGA__; } catch (e) { window.__AG_OMEGA__ = undefined; }
   }
-})(window);`;
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);`;
 
 function readVersion({ bumpPatch = false } = {}) {
   const pkg = JSON.parse(fs.readFileSync(PKG_FILE, 'utf8'));
@@ -140,6 +140,7 @@ function renderHeader({ version, name, downloadPath, updatePath, requires = [] }
     ...TARGET_RULES,
     ...requires.map(rel => `// @require      ${CDN_BASE}/${rel}`),
     '// @run-at       document-start',
+    '// @inject-into  page',
     '// @grant        none',
     '// ==/UserScript=='
   ];

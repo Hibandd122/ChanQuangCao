@@ -1,6 +1,6 @@
 ! Title: Ultimate Mobile AdBlock & Tracker Filters (OMEGA)
 ! Description: Chặn toàn bộ quảng cáo 3s, 5s preroll, TVC, VAST, TrafficJunky, Popunder, Adsterra, Clickadu, JuicyAds, ExoClick, TrafficStars, PopAds/PopCash, PropellerAds/Monetag, HilltopAds & AdSpyglass cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau
-! Version: 8.5.0
+! Version: 8.6.0
 ! Expires: 6 hours
 ! Homepage: https://github.com/Hibandd122/ChanQuangCao
 
@@ -346,4 +346,8 @@ xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'snvbchm', 'noopFunc')
 xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'musym', 'noopFunc')
 xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'xaxcjoy', 'noopFunc')
 xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'fvblul', 'noopFunc')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'kpycgc', 'noopFunc')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'xnConf.adv_start_html', 'emptyStr')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'xnConf.adv_pause_html', 'emptyStr')
+xnhau.*,xnhauvn.*#%#//scriptlet('set-constant', 'xnConf.popunder_url', 'emptyStr')
 xnhau.*,xnhauvn.*#%#//scriptlet('prevent-window-open')

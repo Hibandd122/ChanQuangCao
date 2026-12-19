@@ -1,4 +1,4 @@
-# Ultimate Mobile AdBlocker & Pro Experience (OMEGA v8.5.0)
+# Ultimate Mobile AdBlocker & Pro Experience (OMEGA v8.6.0)
 
 Userscript + bộ lọc AdGuard/uBlock kiến trúc **Modular Universal Engine**: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, mở link tải trực tiếp, tua 10s & chống tắt màn hình cho 7 hệ web mục tiêu (chạy chặt chẽ theo danh sách domain, không ảnh hưởng các web thường).
 

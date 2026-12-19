@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Ultimate Mobile AdBlocker & Pro Experience (OMEGA - Standalone Bundle)
 // @namespace    https://github.com/Hibandd122/ChanQuangCao
-// @version      8.5.0
-// @description  Modular Universal Engine v8.5.0: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.
+// @version      8.6.0
+// @description  Modular Universal Engine v8.6.0: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.
 // @author       [T]ris
 // @homepageURL  https://github.com/Hibandd122/ChanQuangCao
 // @supportURL   https://github.com/Hibandd122/ChanQuangCao/issues
@@ -71,11 +71,14 @@
 // @include      *://xnhau*.*/*
 // @include      *://*.xnhau*.*/*
 // @run-at       document-start
+// @inject-into  page
 // @grant        none
 // ==/UserScript==
 
-(function (root) {
+(function (window) {
   'use strict';
+
+  const root = window;
 
   const NS_KEY = '__AG_OMEGA__';
   const BOOT_SYM = Symbol.for('antigravity.omega.booted');
@@ -198,6 +201,21 @@
       mount();
       if (obs) obs.disconnect();
     });
+  };
+
+  const runInPageContext = (code) => {
+    if (!code || typeof code !== 'string') return false;
+    try {
+      const parent = document.head || document.documentElement;
+      if (!parent) return false;
+      const s = document.createElement('script');
+      s.textContent = code;
+      parent.appendChild(s);
+      s.remove();
+      return true;
+    } catch (e) {
+      return false;
+    }
   };
 
   const normalizeUrlStr = (input) => {
@@ -1326,7 +1344,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.5.0',
+    version: '8.6.0',
     active: true,
     halted: false,
     env: {
@@ -1353,6 +1371,7 @@
       onReady,
       observeDocument,
       injectStyle,
+      runInPageContext,
       normalizeUrlStr,
       parseUrlSafe,
       getSiteBase,
@@ -1393,11 +1412,12 @@
   };
 
   root[NS_KEY] = AG;
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);
 
-(function (root) {
+(function (window) {
   'use strict';
 
+  const root = window;
   const AG = root.__AG_OMEGA__;
   if (!AG || !AG.active) return;
 
@@ -1409,6 +1429,7 @@
     onReady,
     observeDocument,
     injectStyle,
+    runInPageContext,
     normalizeUrlStr,
     parseUrlSafe
   } = AG.util;
@@ -1847,9 +1868,51 @@
     return false;
   };
 
+  const dismissKvsPlayerInPage = () => {
+    return runInPageContext(`(function(){
+      try {
+        var re = /^(?:adv_|popunder_|vast_|float_)/i;
+        var scrub = function(o){
+          if (!o || typeof o !== 'object') return;
+          Object.keys(o).forEach(function(k){ if (re.test(k) || k === 'video_click_url') delete o[k]; });
+        };
+        var rel = document.querySelector('.kt-api-related-container');
+        if (rel && rel.offsetWidth > 0) return;
+        if (window.xnConf) scrub(window.xnConf);
+        if (window.flashvars) scrub(window.flashvars);
+        var reg = window.kvsplayer;
+        if (reg && typeof reg === 'object') {
+          Object.keys(reg).forEach(function(id){
+            var k = reg[id];
+            if (!k || typeof k !== 'object') return;
+            if (k.conf) scrub(k.conf);
+            if (typeof k.handle === 'function') {
+              try { k.handle('ktPostpauseRollFinished'); } catch (e) {}
+            }
+          });
+        }
+      } catch (e) {}
+    })();`);
+  };
+
+  const clearStuckWaitingSpinner = (player) => {
+    if (!player || !player.classList || !player.classList.contains('is-waiting')) return;
+    if (player.classList.contains('is-ad-visible') || player.classList.contains('xnp-cover')) return;
+    try {
+      const v = player.querySelector('video');
+      if (v && v.paused && !v.seeking && v.readyState >= 1) {
+        player.classList.remove('is-waiting');
+      }
+    } catch (e) { }
+  };
+
   const dismissKvsPlayerAdOverlay = () => {
     const player = document.querySelector('.kt-player');
-    if (!player || (!player.classList.contains('is-ad-visible') && !player.classList.contains('xnp-cover'))) return;
+    if (!player) return;
+    if (!player.classList.contains('is-ad-visible') && !player.classList.contains('xnp-cover')) {
+      clearStuckWaitingSpinner(player);
+      return;
+    }
     if (isRelatedOverlayVisible()) return;
 
     let handledViaApi = false;
@@ -1873,6 +1936,14 @@
       }
     } catch (e) { }
 
+    if (!handledViaApi || player.classList.contains('is-ad-visible') || player.classList.contains('xnp-cover')) {
+      dismissKvsPlayerInPage();
+      if (!player.classList.contains('is-ad-visible') && !player.classList.contains('xnp-cover')) {
+        handledViaApi = true;
+      }
+    }
+
+    clearStuckWaitingSpinner(player);
     if (handledViaApi) return;
 
     const frames = player.querySelectorAll('iframe[src*="/player/html.php"]');
@@ -1880,7 +1951,7 @@
       try {
         const doc = fr.contentDocument;
         if (!doc || doc.readyState !== 'complete') return;
-        const btn = doc.querySelector('.kt-api-btn-skip, .fxPaneClose');
+        const btn = doc.querySelector('.kt-api-btn-skip, .fxPaneClose:not(.kt-api-btn-start)');
         if (btn) {
           try { btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } catch (e) { }
           try { btn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); } catch (e) { }
@@ -1957,14 +2028,31 @@
         }
       };
 
+      const dismissViaParentInPage = () => {
+        return runInPageContext(`(function(){
+          try {
+            var pw = window.parent;
+            if (!pw || pw === window || !pw.kvsplayer) return;
+            var rel = pw.document && pw.document.querySelector('.kt-api-related-container');
+            if (rel && rel.offsetWidth > 0) return;
+            Object.keys(pw.kvsplayer).forEach(function(id){
+              var k = pw.kvsplayer[id];
+              if (k && typeof k.handle === 'function') k.handle('ktPostpauseRollFinished');
+            });
+          } catch (e) {}
+        })();`);
+      };
+
       let fallbackClicked = false;
       const autoClosePane = () => {
         const pl = getParentPlayer();
         if (pl && !isParentAdOverlayOpen(pl)) return false;
         if (dismissViaParentApi()) return true;
+        dismissViaParentInPage();
+        if (pl && !isParentAdOverlayOpen(pl)) return true;
         if (document.readyState !== 'complete') return false;
         if (fallbackClicked && !isPauseFrame) return false;
-        const btn = document.querySelector('.kt-api-btn-skip, .fxPaneClose');
+        const btn = document.querySelector('.kt-api-btn-skip, .fxPaneClose:not(.kt-api-btn-start)');
         if (!btn) return false;
         fallbackClicked = true;
         try {
@@ -1977,7 +2065,16 @@
         return true;
       };
 
-      onReady(() => {
+      const onPrePlayGesture = (e) => {
+      const target = e && e.target;
+      if (target && target.closest && target.closest('.kt-player')) {
+        dismissKvsPlayerAdOverlay();
+      }
+    };
+    document.addEventListener('touchstart', onPrePlayGesture, { capture: true, passive: true });
+    document.addEventListener('pointerdown', onPrePlayGesture, { capture: true, passive: true });
+
+    onReady(() => {
         purgeUniversalAdNode(document.documentElement);
       });
 
@@ -2070,6 +2167,15 @@
     observeDocument(() => {
       wrapAll();
     });
+
+    const onPrePlayGesture = (e) => {
+      const target = e && e.target;
+      if (target && target.closest && target.closest('.kt-player')) {
+        dismissKvsPlayerAdOverlay();
+      }
+    };
+    document.addEventListener('touchstart', onPrePlayGesture, { capture: true, passive: true });
+    document.addEventListener('pointerdown', onPrePlayGesture, { capture: true, passive: true });
 
     onReady(() => {
       if (document.querySelectorAll) {
@@ -2187,10 +2293,12 @@
   AG.engines.attachKvsEngine = attachKvsEngine;
   AG.engines.attachHalimEngine = attachHalimEngine;
   AG.engines.isHalimAttached = () => halimEngineAttached;
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);
 
-(function (root) {
+(function (window) {
   'use strict';
+
+  const root = window;
 
   const AG = root.__AG_OMEGA__;
   if (!AG || !AG.active) return;
@@ -3034,10 +3142,12 @@
       }, 1000);
     });
   });
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);
 
-(function (root) {
+(function (window) {
   'use strict';
+
+  const root = window;
 
   const AG = root.__AG_OMEGA__;
   if (!AG || !AG.active) return;
@@ -3238,6 +3348,7 @@
         defineNoopFn('musym');
         defineNoopFn('xaxcjoy');
         defineNoopFn('fvblul');
+        defineNoopFn('kpycgc');
       }
     });
 
@@ -3262,6 +3373,7 @@
     defineNoopFn('musym');
     defineNoopFn('xaxcjoy');
     defineNoopFn('fvblul');
+    defineNoopFn('kpycgc');
 
     const purgeXNhauNode = (node) => {
       if (!node || node.nodeType !== 1) return;
@@ -3385,17 +3497,17 @@
       }
     });
   });
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);
 
-(function (root) {
+(function (window) {
   'use strict';
 
-  const AG = root.__AG_OMEGA__;
+  const AG = window.__AG_OMEGA__;
   if (!AG || !AG.active) return;
 
   try {
     AG.boot();
   } finally {
-    try { delete root.__AG_OMEGA__; } catch (e) { root.__AG_OMEGA__ = undefined; }
+    try { delete window.__AG_OMEGA__; } catch (e) { window.__AG_OMEGA__ = undefined; }
   }
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);

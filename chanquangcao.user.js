@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Ultimate Mobile AdBlocker & Pro Experience (OMEGA)
 // @namespace    https://github.com/Hibandd122/ChanQuangCao
-// @version      8.5.0
-// @description  Modular Universal Engine v8.5.0: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.
+// @version      8.6.0
+// @description  Modular Universal Engine v8.6.0: chặn quảng cáo, popunder/tab-hijack, social bar, WASM recovery xoay tên, preroll/TVC/VAST, bypass xác minh tuổi, mở link tải trực tiếp, mở khóa 1080p, tua 10s & chống tắt màn hình cho Pornhub, CosplayTele/Cossora, HentaiZ/Haiten, Rule34, Rule34Video, PhimSexHay/PhimSexMoi/PhimSexViet & XNhau.
 // @author       [T]ris
 // @homepageURL  https://github.com/Hibandd122/ChanQuangCao
 // @supportURL   https://github.com/Hibandd122/ChanQuangCao/issues
@@ -75,18 +75,19 @@
 // @require      https://cdn.jsdelivr.net/gh/Hibandd122/ChanQuangCao@main/modules/sites-global.js
 // @require      https://cdn.jsdelivr.net/gh/Hibandd122/ChanQuangCao@main/modules/sites-vn.js
 // @run-at       document-start
+// @inject-into  page
 // @grant        none
 // ==/UserScript==
 
-(function (root) {
+(function (window) {
   'use strict';
 
-  const AG = root.__AG_OMEGA__;
+  const AG = window.__AG_OMEGA__;
   if (!AG || !AG.active) return;
 
   try {
     AG.boot();
   } finally {
-    try { delete root.__AG_OMEGA__; } catch (e) { root.__AG_OMEGA__ = undefined; }
+    try { delete window.__AG_OMEGA__; } catch (e) { window.__AG_OMEGA__ = undefined; }
   }
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);

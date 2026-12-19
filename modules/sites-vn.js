@@ -1,5 +1,7 @@
-(function (root) {
+(function (window) {
   'use strict';
+
+  const root = window;
 
   const AG = root.__AG_OMEGA__;
   if (!AG || !AG.active) return;
@@ -200,6 +202,7 @@
         defineNoopFn('musym');
         defineNoopFn('xaxcjoy');
         defineNoopFn('fvblul');
+        defineNoopFn('kpycgc');
       }
     });
 
@@ -224,6 +227,7 @@
     defineNoopFn('musym');
     defineNoopFn('xaxcjoy');
     defineNoopFn('fvblul');
+    defineNoopFn('kpycgc');
 
     const purgeXNhauNode = (node) => {
       if (!node || node.nodeType !== 1) return;
@@ -347,4 +351,4 @@
       }
     });
   });
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);

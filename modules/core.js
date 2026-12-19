@@ -1,5 +1,7 @@
-(function (root) {
+(function (window) {
   'use strict';
+
+  const root = window;
 
   const NS_KEY = '__AG_OMEGA__';
   const BOOT_SYM = Symbol.for('antigravity.omega.booted');
@@ -122,6 +124,21 @@
       mount();
       if (obs) obs.disconnect();
     });
+  };
+
+  const runInPageContext = (code) => {
+    if (!code || typeof code !== 'string') return false;
+    try {
+      const parent = document.head || document.documentElement;
+      if (!parent) return false;
+      const s = document.createElement('script');
+      s.textContent = code;
+      parent.appendChild(s);
+      s.remove();
+      return true;
+    } catch (e) {
+      return false;
+    }
   };
 
   const normalizeUrlStr = (input) => {
@@ -1250,7 +1267,7 @@
   const postBootHooks = [];
 
   const AG = {
-    version: '8.5.0',
+    version: '8.6.0',
     active: true,
     halted: false,
     env: {
@@ -1277,6 +1294,7 @@
       onReady,
       observeDocument,
       injectStyle,
+      runInPageContext,
       normalizeUrlStr,
       parseUrlSafe,
       getSiteBase,
@@ -1317,4 +1335,4 @@
   };
 
   root[NS_KEY] = AG;
-})(window);
+})(typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);
